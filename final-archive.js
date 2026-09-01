@@ -1,2957 +1,1539 @@
+/*
+    IRIS // FINAL ARCHIVE
+    Complete rebuild
+
+    Progression:
+
+    1-5  Pac-Man
+    6    Eye Boss
+    7    Pressure Test
+    8    Security Grid
+    9    Memory
+    10   Eye Hunt
+    11   Final Archive
+
+    No external libraries required.
+*/
+
 "use strict";
 
-/* ============================================================
-   BLACK IRIS — FINAL ARCHIVE
-   FINAL MINI-GAME ENGINE
+/* =========================================================
+   GLOBAL GAME STATE
+========================================================= */
 
-   Sequence:
-   1. Pac-Man — 5 maps
-   2. The Eye Boss
-   3. Do Not Press / Under Pressure
-   4. Security Grid
-   5. 10-Second Memory
-   6. The Eye
-   7. 3D Final Archive
-   ============================================================ */
+const GAME = {
+    stage: 0,
+    timers: [],
+    intervals: [],
+    running: false,
 
-
-/* ============================================================
-   MUSIC FILES
-   ============================================================ */
-
-const MUSIC = {
-    pacman: "music/pacman.mp3",
-    boss: "music/boss.mp3",
-    pressure: "music/pressure.mp3",
-    grid: "music/security-grid.mp3",
-    memory: "music/memory.mp3",
-    eye: "music/eye.mp3"
+    screens: [
+        "intro",
+        "pacman",
+        "boss",
+        "pressure",
+        "security",
+        "memory",
+        "eyeHunt",
+        "final"
+    ]
 };
 
-let music = new Audio();
-music.loop = true;
-music.volume = 0.35;
+function clearTimers() {
+    GAME.timers.forEach(clearTimeout);
+    GAME.intervals.forEach(clearInterval);
 
-function playMusic(track) {
-    music.pause();
-    music.currentTime = 0;
-    music.src = track;
-
-    music.play().catch(() => {
-        /*
-         Browser autoplay protection.
-         Music will start after the first user interaction.
-        */
-    });
+    GAME.timers = [];
+    GAME.intervals = [];
 }
 
-function stopMusic() {
-    music.pause();
-    music.currentTime = 0;
+function later(fn, ms) {
+    const id = setTimeout(fn, ms);
+    GAME.timers.push(id);
+    return id;
 }
 
-
-/* ============================================================
-   SOUND EFFECT ENGINE
-   ============================================================ */
-
-let audioCtx = null;
-
-function initAudio() {
-
-    if (!audioCtx) {
-
-        audioCtx = new (
-            window.AudioContext ||
-            window.webkitAudioContext
-        )();
-    }
-
-    if (audioCtx.state === "suspended") {
-        audioCtx.resume();
-    }
+function every(fn, ms) {
+    const id = setInterval(fn, ms);
+    GAME.intervals.push(id);
+    return id;
 }
 
-function beep(
-    frequency,
-    duration = 0.08,
-    type = "square",
-    volume = 0.08
-) {
-
-    if (!audioCtx) return;
-
-    const oscillator =
-        audioCtx.createOscillator();
-
-    const gain =
-        audioCtx.createGain();
-
-    oscillator.type = type;
-    oscillator.frequency.value = frequency;
-
-    gain.gain.setValueAtTime(
-        0.001,
-        audioCtx.currentTime
-    );
-
-    gain.gain.linearRampToValueAtTime(
-        volume,
-        audioCtx.currentTime + 0.01
-    );
-
-    gain.gain.exponentialRampToValueAtTime(
-        0.001,
-        audioCtx.currentTime + duration
-    );
-
-    oscillator.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    oscillator.start();
-
-    oscillator.stop(
-        audioCtx.currentTime +
-        duration +
-        0.02
-    );
+function $(id) {
+    return document.getElementById(id);
 }
-
-function clickSound() {
-    beep(850, 0.05, "square", 0.07);
-}
-
-function collectSound() {
-    beep(550, 0.07, "square", 0.08);
-
-    setTimeout(
-        () => beep(850, 0.08, "square", 0.08),
-        60
-    );
-}
-
-function errorSound() {
-    beep(130, 0.22, "sawtooth", 0.12);
-
-    setTimeout(
-        () => beep(75, 0.25, "sawtooth", 0.10),
-        100
-    );
-}
-
-function successSound() {
-
-    beep(500, 0.08, "sine", 0.08);
-
-    setTimeout(
-        () => beep(700, 0.08, "sine", 0.08),
-        80
-    );
-
-    setTimeout(
-        () => beep(1000, 0.15, "sine", 0.10),
-        160
-    );
-}
-
-function alarmSound() {
-
-    beep(700, 0.10, "square", 0.10);
-
-    setTimeout(
-        () => beep(350, 0.10, "square", 0.10),
-        120
-    );
-
-    setTimeout(
-        () => beep(700, 0.10, "square", 0.10),
-        240
-    );
-}
-
-function glitchSound() {
-
-    for (let i = 0; i < 7; i++) {
-
-        setTimeout(
-            () => {
-
-                beep(
-                    100 +
-                    Math.random() * 900,
-
-                    0.035,
-                    "sawtooth",
-                    0.045
-                );
-
-            },
-            i * 35
-        );
-    }
-}
-
-function heartbeatSound() {
-
-    beep(75, 0.07, "sine", 0.12);
-
-    setTimeout(
-        () => beep(55, 0.09, "sine", 0.09),
-        110
-    );
-}
-
-
-/* ============================================================
-   SCREEN CONTROL
-   ============================================================ */
 
 function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.remove("active");
+    });
 
-    document
-        .querySelectorAll(".screen")
-        .forEach(element => {
+    const target = $(id);
 
-            element.classList.remove(
-                "active"
-            );
-
-        });
-
-
-    const target =
-        document.getElementById(id);
-
-    if (target) {
-
-        target.classList.add(
-            "active"
-        );
+    if (!target) {
+        crash("Missing screen: " + id);
+        return;
     }
+
+    target.classList.add("active");
 }
 
+function setStage(number, label) {
+    GAME.stage = number;
+    $("stageCounter").textContent =
+        `ARCHIVE ${String(number).padStart(2, "0")} / 11`;
 
-/* ============================================================
-   START
-   ============================================================ */
-
-const startButton =
-    document.getElementById("startBtn");
-
-if (startButton) {
-
-    startButton.addEventListener(
-        "click",
-        () => {
-
-            initAudio();
-
-            clickSound();
-
-            startPacman();
-
-        }
-    );
+    $("objective").textContent = label || "";
 }
 
+function flash() {
+    $("flash").classList.remove("active");
+    void $("flash").offsetWidth;
+    $("flash").classList.add("active");
+}
 
-/* ============================================================
+function crash(message) {
+    clearTimers();
+    GAME.running = false;
+
+    $("errorText").textContent = message;
+    showScreen("errorScreen");
+}
+
+function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+/* =========================================================
+   INTRO
+========================================================= */
+
+$("startButton").addEventListener("click", startArchive);
+
+function startArchive() {
+    clearTimers();
+    GAME.running = true;
+
+    startPacmanMap(0);
+}
+
+/* =========================================================
    PAC-MAN
-   ============================================================ */
+========================================================= */
 
-const pacCanvas =
-    document.getElementById("pacCanvas");
+const PACMAN = {
+    canvas: null,
+    ctx: null,
 
-let pacCtx =
-    pacCanvas ?
-    pacCanvas.getContext("2d") :
-    null;
+    maps: [
+        [
+            "####################",
+            "#..................#",
+            "#.####.######.####.#",
+            "#.#..............#.#",
+            "#.#.####.##.####.#.#",
+            "#..................#",
+            "###.##.######.##.###",
+            "#..................#",
+            "#.####.######.####.#",
+            "#.#..............#.#",
+            "#.#.####.##.####.#.#",
+            "#..................#",
+            "####################"
+        ],
 
+        [
+            "####################",
+            "#..................#",
+            "#.######.##.######.#",
+            "#.#..............#.#",
+            "#.#.############.#.#",
+            "#..................#",
+            "#.####.######.####.#",
+            "#..................#",
+            "#.#.############.#.#",
+            "#.#..............#.#",
+            "#.######.##.######.#",
+            "#..................#",
+            "####################"
+        ],
 
-/*
-   Every map is exactly 17 x 17.
+        [
+            "####################",
+            "#..................#",
+            "#.#######..#######.#",
+            "#.#..............#.#",
+            "#.#.######.######.#.#",
+            "#..................#",
+            "####.###.##.###.####",
+            "#..................#",
+            "#.#.######.######.#.#",
+            "#.#..............#.#",
+            "#.#######..#######.#",
+            "#..................#",
+            "####################"
+        ],
 
-   No uneven rows.
-   No accidental disconnected pellet areas.
-*/
+        [
+            "####################",
+            "#..................#",
+            "#.##.#############.#",
+            "#....#............#.#",
+            "###..#.##########.#.#",
+            "#....#............#.#",
+            "#.##.#.##########.#.#",
+            "#....#............#.#",
+            "#.##.#.##########.#.#",
+            "#....#............#.#",
+            "#.##.#############.#",
+            "#..................#",
+            "####################"
+        ],
 
-const PAC_MAPS = [
+        [
+            "####################",
+            "#..................#",
+            "#.####.########.##.#",
+            "#.#..............#.#",
+            "#.#.####.##.####.#.#",
+            "#..................#",
+            "#.######..######.###",
+            "#..................#",
+            "#.#.####.##.####.#.#",
+            "#.#..............#.#",
+            "#.##.########.####.#",
+            "#..................#",
+            "####################"
+        ]
+    ],
 
-[
-"#################",
-"#...............#",
-"#.###.#####.###.#",
-"#.#...........#.#",
-"#.#.###.#.###.#.#",
-"#...#...#...#...#",
-"###.#.#####.#.###",
-"#...............#",
-"#.###.##.##.###.#",
-"#...#.......#...#",
-"###.#.#####.#.###",
-"#...#...#...#...#",
-"#.#.###.#.###.#.#",
-"#.#...........#.#",
-"#.###.#####.###.#",
-"#...............#",
-"#################"
-],
+    mapIndex: 0,
+    grid: [],
+    player: {
+        x: 1,
+        y: 1,
+        dir: { x: 0, y: 0 },
+        nextDir: { x: 0, y: 0 }
+    },
 
-[
-"#################",
-"#...............#",
-"#.#####.#####.#.#",
-"#.....#.....#.#.#",
-"#####.#.###.#.#.#",
-"#.....#...#.#...#",
-"#.#######.#.###.#",
-"#.......#.#.....#",
-"#.#####.#.#####.#",
-"#.....#.#.......#",
-"###.#.#.#######.#",
-"#...#.#.........#",
-"#.#.#.#########.#",
-"#.#.............#",
-"#.#############.#",
-"#...............#",
-"#################"
-],
-
-[
-"#################",
-"#...............#",
-"#.#####.#######.#",
-"#.#...#.#.......#",
-"#.#.#.#.#.#####.#",
-"#...#.#.........#",
-"###.#.#########.#",
-"#...#.....#.....#",
-"#.#######.#.###.#",
-"#.......#.#.....#",
-"#.#####.#.#####.#",
-"#.....#.#.......#",
-"#.###.#.#######.#",
-"#...#.#.........#",
-"#.#.#.#########.#",
-"#...............#",
-"#################"
-],
-
-[
-"#################",
-"#...............#",
-"#.#####.#######.#",
-"#.#...#.#.......#",
-"#.#.#.#.#.#####.#",
-"#...#.#.........#",
-"###.#.#########.#",
-"#...#.....#.....#",
-"#.#######.#.###.#",
-"#.......#.#.....#",
-"#.#####.#.#####.#",
-"#.....#.#.......#",
-"#.###.#.#######.#",
-"#...#.#.........#",
-"#.#.#.#########.#",
-"#...............#",
-"#################"
-],
-
-[
-"#################",
-"#...............#",
-"#.###.#########.#",
-"#.#...........#.#",
-"#.#.#########.#.#",
-"#.#.#.......#.#.#",
-"#...#.#####.#...#",
-"###.#.#...#.#.###",
-"#...#.#.#.#.#...#",
-"#.#.#...#...#.#.#",
-"#.#.#########.#.#",
-"#.#...........#.#",
-"#.#############.#",
-"#...............#",
-"#.#############.#",
-"#...............#",
-"#################"
-]
-
-];
-
-
-/* ============================================================
-   PAC-MAN VARIABLES
-   ============================================================ */
-
-let pacLevel = 0;
-
-let pacMap = [];
-
-let pacPlayer = {
-    x: 1,
-    y: 1,
-    dx: 0,
-    dy: 0
+    ghosts: [],
+    pellets: 0,
+    collected: 0,
+    loop: null
 };
 
-let pacNext = {
-    x: 0,
-    y: 0
-};
+function startPacmanMap(index) {
+    clearTimers();
 
-let pacPellets = [];
+    PACMAN.mapIndex = index;
 
-let ghosts = [];
-
-let pacScore = 0;
-
-let pacInterval = null;
-
-let pacFrame = null;
-
-
-/*
-   Ghost delay.
-
-   Bigger number = slower.
-
-   The increase is intentionally small.
-*/
-
-const GHOST_SPEED = [
-    260,
-    245,
-    230,
-    215,
-    200
-];
-
-
-/* ============================================================
-   PAC-MAN START
-   ============================================================ */
-
-function startPacman() {
+    setStage(
+        index + 1,
+        `COLLECT ALL SIGNALS // MAP ${index + 1}`
+    );
 
     showScreen("pacman");
 
-    playMusic(
-        MUSIC.pacman
-    );
+    $("pacmanMapName").textContent =
+        `MAP ${String(index + 1).padStart(2, "0")}`;
 
-    pacLevel = 0;
-    pacScore = 0;
+    PACMAN.canvas = $("pacmanCanvas");
+    PACMAN.ctx = PACMAN.canvas.getContext("2d");
 
-    updateScore();
+    loadPacmanMap();
 
-    loadPacMap();
+    if (PACMAN.loop) {
+        cancelAnimationFrame(PACMAN.loop);
+    }
 
-    clearInterval(
-        pacInterval
-    );
-
-    pacInterval =
-        setInterval(
-            updatePacman,
-            105
-        );
-
-    cancelAnimationFrame(
-        pacFrame
-    );
-
-    drawPacman();
+    requestAnimationFrame(pacmanFrame);
 }
 
+function loadPacmanMap() {
+    const source = PACMAN.maps[PACMAN.mapIndex];
 
-/* ============================================================
-   LOAD MAP
-   ============================================================ */
+    PACMAN.grid = source.map(row => row.split(""));
 
-function loadPacMap() {
-
-    pacMap =
-        PAC_MAPS[pacLevel]
-        .map(row => row.split(""));
-
-    pacPlayer = {
+    PACMAN.player = {
         x: 1,
         y: 1,
-        dx: 0,
-        dy: 0
+        dir: { x: 0, y: 0 },
+        nextDir: { x: 0, y: 0 }
     };
 
-    pacNext = {
-        x: 0,
-        y: 0
-    };
-
-
-    pacPellets = [];
-
-
-    /*
-       Create pellets.
-    */
-
-    for (
-        let y = 0;
-        y < pacMap.length;
-        y++
-    ) {
-
-        for (
-            let x = 0;
-            x < pacMap[y].length;
-            x++
-        ) {
-
-            if (
-                pacMap[y][x] === "."
-            ) {
-
-                pacPellets.push({
-                    x,
-                    y
-                });
-
-            }
-        }
-    }
-
-
-    /*
-       Check reachability.
-
-       This guarantees that every pellet
-       the game counts can actually be reached.
-    */
-
-    const reachable =
-        new Set();
-
-    const queue = [
-        [1, 1]
-    ];
-
-    reachable.add(
-        "1,1"
-    );
-
-
-    while (
-        queue.length
-    ) {
-
-        const [
-            x,
-            y
-        ] =
-            queue.shift();
-
-
-        const directions = [
-
-            [1, 0],
-            [-1, 0],
-            [0, 1],
-            [0, -1]
-
-        ];
-
-
-        directions.forEach(
-            direction => {
-
-                const nx =
-                    x + direction[0];
-
-                const ny =
-                    y + direction[1];
-
-
-                if (
-                    ny < 0 ||
-                    ny >= pacMap.length ||
-                    nx < 0 ||
-                    nx >= pacMap[ny].length
-                ) {
-                    return;
-                }
-
-
-                if (
-                    pacMap[ny][nx] === "#"
-                ) {
-                    return;
-                }
-
-
-                const key =
-                    `${nx},${ny}`;
-
-
-                if (
-                    reachable.has(key)
-                ) {
-                    return;
-                }
-
-
-                reachable.add(key);
-
-                queue.push([
-                    nx,
-                    ny
-                ]);
-
-            }
-        );
-    }
-
-
-    pacPellets =
-        pacPellets.filter(
-            pellet =>
-                reachable.has(
-                    `${pellet.x},${pellet.y}`
-                )
-        );
-
-
-    /*
-       Ghost positions.
-
-       All are known open cells.
-    */
-
-    ghosts = [
-
+    PACMAN.ghosts = [
         {
-            x: 8,
-            y: 8,
-            dx: 1,
-            dy: 0,
-            timer: 0
+            x: 18,
+            y: 1,
+            color: 0,
+            dir: { x: -1, y: 0 }
         },
-
         {
-            x: 14,
-            y: 8,
-            dx: -1,
-            dy: 0,
-            timer: 80
+            x: 18,
+            y: 11,
+            color: 1,
+            dir: { x: -1, y: 0 }
         }
-
     ];
 
+    PACMAN.collected = 0;
+    PACMAN.pellets = 0;
 
-    const levelText =
-        document.getElementById(
-            "levelText"
-        );
-
-    if (levelText) {
-
-        levelText.textContent =
-            `MAP ${pacLevel + 1} / 5`;
-
+    for (let y = 0; y < PACMAN.grid.length; y++) {
+        for (let x = 0; x < PACMAN.grid[y].length; x++) {
+            if (PACMAN.grid[y][x] === ".") {
+                PACMAN.pellets++;
+            }
+        }
     }
 
-
-    const status =
-        document.getElementById(
-            "pacStatus"
-        );
-
-    if (status) {
-
-        status.textContent =
-            "RECOVER ALL IRIS FRAGMENTS.";
-
-    }
-
-
-    glitchSound();
+    updatePacmanScore();
 }
 
-
-/* ============================================================
-   PAC-MAN WALL
-   ============================================================ */
-
-function pacWall(x, y) {
-
+function isWall(x, y) {
     if (
         y < 0 ||
-        y >= pacMap.length ||
+        y >= PACMAN.grid.length ||
         x < 0 ||
-        x >= pacMap[y].length
+        x >= PACMAN.grid[y].length
     ) {
-
         return true;
-
     }
 
-    return pacMap[y][x] === "#";
+    return PACMAN.grid[y][x] === "#";
 }
 
-
-/* ============================================================
-   PAC-MAN INPUT
-   ============================================================ */
-
-function setPacDirection(
-    dx,
-    dy
-) {
-
-    pacNext = {
-        x: dx,
-        y: dy
-    };
-}
-
-
-/* Keyboard */
-
-document.addEventListener(
-    "keydown",
-    event => {
-
-        if (
-            event.key === "ArrowUp" ||
-            event.key.toLowerCase() === "w"
-        ) {
-
-            setPacDirection(
-                0,
-                -1
-            );
-
-        }
-
-
-        if (
-            event.key === "ArrowDown" ||
-            event.key.toLowerCase() === "s"
-        ) {
-
-            setPacDirection(
-                0,
-                1
-            );
-
-        }
-
-
-        if (
-            event.key === "ArrowLeft" ||
-            event.key.toLowerCase() === "a"
-        ) {
-
-            setPacDirection(
-                -1,
-                0
-            );
-
-        }
-
-
-        if (
-            event.key === "ArrowRight" ||
-            event.key.toLowerCase() === "d"
-        ) {
-
-            setPacDirection(
-                1,
-                0
-            );
-
-        }
-
-    }
-);
-
-
-/* Mobile buttons */
-
-document
-    .querySelectorAll(
-        "[data-dir]"
-    )
-    .forEach(
-        button => {
-
-            button.addEventListener(
-                "click",
-                () => {
-
-                    const dir =
-                        button.dataset.dir;
-
-                    if (
-                        dir === "up"
-                    ) {
-
-                        setPacDirection(
-                            0,
-                            -1
-                        );
-
-                    }
-
-                    if (
-                        dir === "down"
-                    ) {
-
-                        setPacDirection(
-                            0,
-                            1
-                        );
-
-                    }
-
-                    if (
-                        dir === "left"
-                    ) {
-
-                        setPacDirection(
-                            -1,
-                            0
-                        );
-
-                    }
-
-                    if (
-                        dir === "right"
-                    ) {
-
-                        setPacDirection(
-                            1,
-                            0
-                        );
-
-                    }
-
-                    initAudio();
-
-                    clickSound();
-
-                }
-            );
-
-        }
+function canMove(x, y, dir) {
+    return !isWall(
+        x + dir.x,
+        y + dir.y
     );
+}
 
+function movePlayer() {
+    const p = PACMAN.player;
 
-/* ============================================================
-   PAC-MAN UPDATE
-   ============================================================ */
-
-function updatePacman() {
-
-    /*
-       Change direction whenever possible.
-    */
-
-    if (
-        !pacWall(
-            pacPlayer.x +
-            pacNext.x,
-
-            pacPlayer.y +
-            pacNext.y
-        )
-    ) {
-
-        pacPlayer.dx =
-            pacNext.x;
-
-        pacPlayer.dy =
-            pacNext.y;
-
+    if (canMove(p.x, p.y, p.nextDir)) {
+        p.dir = { ...p.nextDir };
     }
 
-
-    /*
-       Move.
-    */
-
-    if (
-        !pacWall(
-            pacPlayer.x +
-            pacPlayer.dx,
-
-            pacPlayer.y +
-            pacPlayer.dy
-        )
-    ) {
-
-        pacPlayer.x +=
-            pacPlayer.dx;
-
-        pacPlayer.y +=
-            pacPlayer.dy;
-
+    if (canMove(p.x, p.y, p.dir)) {
+        p.x += p.dir.x;
+        p.y += p.dir.y;
     }
 
+    if (PACMAN.grid[p.y][p.x] === ".") {
+        PACMAN.grid[p.y][p.x] = " ";
+        PACMAN.collected++;
+        updatePacmanScore();
 
-    /*
-       Collect.
-    */
+        if (PACMAN.collected >= PACMAN.pellets) {
+            finishPacmanMap();
+        }
+    }
+}
 
-    const oldLength =
-        pacPellets.length;
-
-
-    pacPellets =
-        pacPellets.filter(
-            pellet => {
-
-                if (
-                    pellet.x ===
-                    pacPlayer.x &&
-
-                    pellet.y ===
-                    pacPlayer.y
-                ) {
-
-                    pacScore += 100;
-
-                    collectSound();
-
-                    return false;
-                }
-
-                return true;
-            }
+function moveGhosts() {
+    for (const ghost of PACMAN.ghosts) {
+        const possible = [
+            { x: 1, y: 0 },
+            { x: -1, y: 0 },
+            { x: 0, y: 1 },
+            { x: 0, y: -1 }
+        ].filter(dir =>
+            canMove(ghost.x, ghost.y, dir)
         );
 
+        if (!possible.length) continue;
 
-    if (
-        oldLength !==
-        pacPellets.length
-    ) {
+        const player = PACMAN.player;
 
-        updateScore();
+        possible.sort((a, b) => {
+            const da =
+                Math.abs(
+                    ghost.x + a.x - player.x
+                ) +
+                Math.abs(
+                    ghost.y + a.y - player.y
+                );
 
-    }
+            const db =
+                Math.abs(
+                    ghost.x + b.x - player.x
+                ) +
+                Math.abs(
+                    ghost.y + b.y - player.y
+                );
 
+            return da - db;
+        });
 
-    /*
-       Ghost movement.
-
-       They are intentionally slow.
-
-       Their movement interval increases
-       only slightly with each level.
-    */
-
-    ghosts.forEach(
-        (ghost, index) => {
-
-            ghost.timer -= 105;
-
-
-            if (
-                ghost.timer > 0
-            ) {
-
-                return;
-
-            }
-
-
-            ghost.timer =
-                GHOST_SPEED[pacLevel];
-
-
-            moveGhost(
-                ghost,
-                index
-            );
-
-
-            if (
-                ghost.x ===
-                pacPlayer.x &&
-
-                ghost.y ===
-                pacPlayer.y
-            ) {
-
-                pacPlayer.x = 1;
-                pacPlayer.y = 1;
-
-                pacPlayer.dx = 0;
-                pacPlayer.dy = 0;
-
-                pacNext.x = 0;
-                pacNext.y = 0;
-
-                errorSound();
-
-                const status =
-                    document.getElementById(
-                        "pacStatus"
-                    );
-
-                if (status) {
-
-                    status.textContent =
-                        "SECURITY CONTACT — RETURN TO START.";
-
-                }
-            }
-
+        if (Math.random() < 0.25) {
+            ghost.dir =
+                possible[
+                    randomInt(0, possible.length - 1)
+                ];
+        } else {
+            ghost.dir = possible[0];
         }
-    );
 
-
-    /*
-       Map complete.
-    */
-
-    if (
-        pacPellets.length === 0
-    ) {
-
-        advancePacMap();
-
+        if (canMove(
+            ghost.x,
+            ghost.y,
+            ghost.dir
+        )) {
+            ghost.x += ghost.dir.x;
+            ghost.y += ghost.dir.y;
+        }
     }
 }
 
+function checkGhostCollision() {
+    const p = PACMAN.player;
 
-/* ============================================================
-   GHOST AI
-   ============================================================ */
+    for (const ghost of PACMAN.ghosts) {
+        if (
+            ghost.x === p.x &&
+            ghost.y === p.y
+        ) {
+            $("pacmanMessage").textContent =
+                "SIGNAL INTERRUPTED.";
 
-function moveGhost(
-    ghost,
-    index
-) {
+            flash();
 
-    const options = [
+            p.x = 1;
+            p.y = 1;
+            p.dir = { x: 0, y: 0 };
+            p.nextDir = { x: 0, y: 0 };
 
-        {
-            x: 1,
-            y: 0
-        },
-
-        {
-            x: -1,
-            y: 0
-        },
-
-        {
-            x: 0,
-            y: 1
-        },
-
-        {
-            x: 0,
-            y: -1
+            later(() => {
+                $("pacmanMessage").textContent = "";
+            }, 800);
         }
+    }
+}
 
-    ].filter(
-        direction =>
-            !pacWall(
-                ghost.x +
-                direction.x,
+function finishPacmanMap() {
+    if (!GAME.running) return;
 
-                ghost.y +
-                direction.y
-            )
-    );
+    GAME.running = false;
 
+    $("pacmanMessage").textContent =
+        "SIGNAL ACQUIRED.";
 
-    if (
-        options.length === 0
-    ) {
+    later(() => {
+        GAME.running = true;
+
+        if (PACMAN.mapIndex < PACMAN.maps.length - 1) {
+            startPacmanMap(
+                PACMAN.mapIndex + 1
+            );
+        } else {
+            startBoss();
+        }
+    }, 1200);
+}
+
+let lastPacmanTick = 0;
+
+function pacmanFrame(time) {
+    if (!GAME.running) {
+        PACMAN.loop =
+            requestAnimationFrame(pacmanFrame);
         return;
     }
 
+    if (time - lastPacmanTick > 115) {
+        movePlayer();
+        moveGhosts();
+        checkGhostCollision();
 
-    /*
-       Ghost 1:
-
-       Slowly hunts the player.
-    */
-
-    if (
-        index === 0
-    ) {
-
-        options.sort(
-            (a, b) => {
-
-                const distanceA =
-                    Math.abs(
-                        pacPlayer.x -
-                        (
-                            ghost.x +
-                            a.x
-                        )
-                    ) +
-
-                    Math.abs(
-                        pacPlayer.y -
-                        (
-                            ghost.y +
-                            a.y
-                        )
-                    );
-
-
-                const distanceB =
-                    Math.abs(
-                        pacPlayer.x -
-                        (
-                            ghost.x +
-                            b.x
-                        )
-                    ) +
-
-                    Math.abs(
-                        pacPlayer.y -
-                        (
-                            ghost.y +
-                            b.y
-                        )
-                    );
-
-
-                return (
-                    distanceA -
-                    distanceB
-                );
-
-            }
-        );
-
+        lastPacmanTick = time;
     }
 
+    drawPacman();
 
-    /*
-       Ghost 2:
-
-       Less predictable.
-    */
-
-    else {
-
-        if (
-            Math.random() <
-            0.65
-        ) {
-
-            options.sort(
-                (a, b) => {
-
-                    const distanceA =
-                        Math.abs(
-                            pacPlayer.x -
-                            (
-                                ghost.x +
-                                a.x
-                            )
-                        ) +
-
-                        Math.abs(
-                            pacPlayer.y -
-                            (
-                                ghost.y +
-                                a.y
-                            )
-                        );
-
-
-                    const distanceB =
-                        Math.abs(
-                            pacPlayer.x -
-                            (
-                                ghost.x +
-                                b.x
-                            )
-                        ) +
-
-                        Math.abs(
-                            pacPlayer.y -
-                            (
-                                ghost.y +
-                                b.y
-                            )
-                        );
-
-
-                    return (
-                        distanceA -
-                        distanceB
-                    );
-
-                }
-            );
-
-        }
-
-        else {
-
-            options.sort(
-                () =>
-                    Math.random() -
-                    0.5
-            );
-
-        }
-    }
-
-
-    const choice =
-        options[0];
-
-
-    ghost.dx =
-        choice.x;
-
-    ghost.dy =
-        choice.y;
-
-
-    ghost.x +=
-        choice.x;
-
-    ghost.y +=
-        choice.y;
+    PACMAN.loop =
+        requestAnimationFrame(pacmanFrame);
 }
-
-
-/* ============================================================
-   PAC-MAN SCORE
-   ============================================================ */
-
-function updateScore() {
-
-    const score =
-        document.getElementById(
-            "scoreText"
-        );
-
-    if (score) {
-
-        score.textContent =
-            String(pacScore)
-            .padStart(
-                6,
-                "0"
-            );
-
-    }
-}
-
-
-/* ============================================================
-   NEXT MAP
-   ============================================================ */
-
-function advancePacMap() {
-
-    if (
-        pacLevel <
-        PAC_MAPS.length - 1
-    ) {
-
-        pacLevel++;
-
-        successSound();
-
-        setTimeout(
-            () => {
-
-                loadPacMap();
-
-            },
-            700
-        );
-
-    }
-
-    else {
-
-        clearInterval(
-            pacInterval
-        );
-
-        pacInterval = null;
-
-        successSound();
-
-        setTimeout(
-            startBoss,
-            1200
-        );
-    }
-}
-
-
-/* ============================================================
-   PAC-MAN DRAW
-   ============================================================ */
 
 function drawPacman() {
+    const ctx = PACMAN.ctx;
 
-    if (
-        !pacCtx ||
-        !pacCanvas ||
-        pacMap.length === 0
-    ) {
+    const rows = PACMAN.grid.length;
+    const cols = PACMAN.grid[0].length;
 
-        return;
-    }
+    PACMAN.canvas.width = cols * 30;
+    PACMAN.canvas.height = rows * 30;
 
-
-    const width =
-        pacCanvas.width;
-
-    const height =
-        pacCanvas.height;
-
-    const tile =
-        Math.min(
-            width / 17,
-            height / 17
-        );
-
-
-    pacCtx.fillStyle =
-        "#000";
-
-    pacCtx.fillRect(
+    ctx.fillStyle = "#000";
+    ctx.fillRect(
         0,
         0,
-        width,
-        height
+        PACMAN.canvas.width,
+        PACMAN.canvas.height
     );
 
+    for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+            const tile =
+                PACMAN.grid[y][x];
 
-    /*
-       Maze.
-    */
-
-    for (
-        let y = 0;
-        y < 17;
-        y++
-    ) {
-
-        for (
-            let x = 0;
-            x < 17;
-            x++
-        ) {
-
-            if (
-                pacMap[y][x] === "#"
-            ) {
-
-                pacCtx.fillStyle =
-                    "#090000";
-
-                pacCtx.fillRect(
-                    x * tile,
-                    y * tile,
-                    tile,
-                    tile
+            if (tile === "#") {
+                ctx.fillStyle = "#171717";
+                ctx.fillRect(
+                    x * 30,
+                    y * 30,
+                    30,
+                    30
                 );
 
-
-                pacCtx.strokeStyle =
-                    "#7a0000";
-
-                pacCtx.lineWidth = 2;
-
-                pacCtx.strokeRect(
-                    x * tile + 2,
-                    y * tile + 2,
-                    tile - 4,
-                    tile - 4
+                ctx.strokeStyle = "#333";
+                ctx.strokeRect(
+                    x * 30 + 2,
+                    y * 30 + 2,
+                    26,
+                    26
                 );
+            }
 
+            if (tile === ".") {
+                ctx.fillStyle = "#ddd";
+                ctx.beginPath();
+                ctx.arc(
+                    x * 30 + 15,
+                    y * 30 + 15,
+                    3,
+                    0,
+                    Math.PI * 2
+                );
+                ctx.fill();
             }
         }
     }
 
+    const p = PACMAN.player;
 
-    /*
-       Pellets.
-    */
-
-    pacPellets.forEach(
-        pellet => {
-
-            pacCtx.fillStyle =
-                "#fff";
-
-            pacCtx.shadowBlur = 8;
-
-            pacCtx.shadowColor =
-                "#ff0000";
-
-            pacCtx.beginPath();
-
-            pacCtx.arc(
-                pellet.x * tile +
-                    tile / 2,
-
-                pellet.y * tile +
-                    tile / 2,
-
-                2.5,
-
-                0,
-                Math.PI * 2
-            );
-
-            pacCtx.fill();
-
-            pacCtx.shadowBlur = 0;
-
-        }
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(
+        p.x * 30 + 15,
+        p.y * 30 + 15,
+        11,
+        0,
+        Math.PI * 2
     );
+    ctx.fill();
 
+    PACMAN.ghosts.forEach((ghost, index) => {
+        ctx.fillStyle =
+            index === 0
+                ? "#777"
+                : "#aaa";
 
-    /*
-       Ghosts.
-    */
-
-    ghosts.forEach(
-        (ghost, index) => {
-
-            pacCtx.fillStyle =
-                index === 0 ?
-                "#d00000" :
-                "#ff5555";
-
-
-            pacCtx.beginPath();
-
-            pacCtx.arc(
-                ghost.x * tile +
-                    tile / 2,
-
-                ghost.y * tile +
-                    tile / 2,
-
-                tile * 0.31,
-
-                Math.PI,
-                0
-            );
-
-
-            pacCtx.lineTo(
-                ghost.x * tile +
-                    tile * 0.82,
-
-                ghost.y * tile +
-                    tile * 0.85
-            );
-
-            pacCtx.lineTo(
-                ghost.x * tile +
-                    tile * 0.60,
-
-                ghost.y * tile +
-                    tile * 0.70
-            );
-
-            pacCtx.lineTo(
-                ghost.x * tile +
-                    tile * 0.40,
-
-                ghost.y * tile +
-                    tile * 0.85
-            );
-
-            pacCtx.lineTo(
-                ghost.x * tile +
-                    tile * 0.18,
-
-                ghost.y * tile +
-                    tile * 0.70
-            );
-
-            pacCtx.closePath();
-
-            pacCtx.fill();
-
-
-            pacCtx.fillStyle =
-                "#fff";
-
-            pacCtx.beginPath();
-
-            pacCtx.arc(
-                ghost.x * tile +
-                    tile * 0.40,
-
-                ghost.y * tile +
-                    tile * 0.42,
-
-                tile * 0.08,
-
-                0,
-                Math.PI * 2
-            );
-
-            pacCtx.arc(
-                ghost.x * tile +
-                    tile * 0.60,
-
-                ghost.y * tile +
-                    tile * 0.42,
-
-                tile * 0.08,
-
-                0,
-                Math.PI * 2
-            );
-
-            pacCtx.fill();
-
-        }
-    );
-
-
-    /*
-       Player.
-    */
-
-    pacCtx.fillStyle =
-        "#ffd900";
-
-    pacCtx.shadowBlur = 15;
-
-    pacCtx.shadowColor =
-        "#ffd900";
-
-
-    const angle =
-        Math.atan2(
-            pacPlayer.dy,
-            pacPlayer.dx
+        ctx.beginPath();
+        ctx.arc(
+            ghost.x * 30 + 15,
+            ghost.y * 30 + 15,
+            11,
+            Math.PI,
+            0
         );
 
-
-    const facing =
-        (
-            pacPlayer.dx === 0 &&
-            pacPlayer.dy === 0
-        ) ?
-        0 :
-        angle;
-
-
-    pacCtx.beginPath();
-
-    pacCtx.moveTo(
-        pacPlayer.x * tile +
-            tile / 2,
-
-        pacPlayer.y * tile +
-            tile / 2
-    );
-
-
-    pacCtx.arc(
-        pacPlayer.x * tile +
-            tile / 2,
-
-        pacPlayer.y * tile +
-            tile / 2,
-
-        tile * 0.35,
-
-        facing + 0.35,
-
-        facing +
-            Math.PI * 2 -
-            0.35
-    );
-
-
-    pacCtx.closePath();
-
-    pacCtx.fill();
-
-    pacCtx.shadowBlur = 0;
-
-
-    pacFrame =
-        requestAnimationFrame(
-            drawPacman
+        ctx.lineTo(
+            ghost.x * 30 + 26,
+            ghost.y * 30 + 27
         );
+
+        ctx.lineTo(
+            ghost.x * 30 + 4,
+            ghost.y * 30 + 27
+        );
+
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#000";
+
+        ctx.beginPath();
+        ctx.arc(
+            ghost.x * 30 + 11,
+            ghost.y * 30 + 13,
+            2,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(
+            ghost.x * 30 + 19,
+            ghost.y * 30 + 13,
+            2,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+    });
 }
 
+function updatePacmanScore() {
+    $("pacmanScore").textContent =
+        `${PACMAN.collected} / ${PACMAN.pellets}`;
+}
 
-/* ============================================================
-   BOSS
-   ============================================================ */
+document.addEventListener("keydown", event => {
+    const keyMap = {
+        ArrowUp: { x: 0, y: -1 },
+        ArrowDown: { x: 0, y: 1 },
+        ArrowLeft: { x: -1, y: 0 },
+        ArrowRight: { x: 1, y: 0 },
 
-let bossHP = 100;
+        w: { x: 0, y: -1 },
+        s: { x: 0, y: 1 },
+        a: { x: -1, y: 0 },
+        d: { x: 1, y: 0 }
+    };
 
-const bossCanvas =
-    document.getElementById(
-        "bossCanvas"
+    const dir = keyMap[event.key];
+
+    if (!dir) return;
+
+    event.preventDefault();
+
+    PACMAN.player.nextDir = dir;
+});
+
+document.querySelectorAll(
+    ".mobileControls button"
+).forEach(button => {
+    button.addEventListener(
+        "pointerdown",
+        event => {
+            event.preventDefault();
+
+            const direction =
+                button.dataset.dir;
+
+            const dirs = {
+                up: { x: 0, y: -1 },
+                down: { x: 0, y: 1 },
+                left: { x: -1, y: 0 },
+                right: { x: 1, y: 0 }
+            };
+
+            PACMAN.player.nextDir =
+                dirs[direction];
+        }
     );
+});
 
-const bossCtx =
-    bossCanvas ?
-    bossCanvas.getContext("2d") :
-    null;
+/* =========================================================
+   BOSS
+========================================================= */
 
+const BOSS = {
+    hp: 100,
+    maxHp: 100,
+    active: false
+};
 
 function startBoss() {
+    clearTimers();
+
+    BOSS.hp = 100;
+    BOSS.active = true;
+    GAME.running = true;
+
+    setStage(
+        6,
+        "THE ENTITY MUST BE SILENCED"
+    );
 
     showScreen("boss");
 
-    playMusic(
-        MUSIC.boss
-    );
+    updateBoss();
 
-    bossHP = 100;
-
-    updateBossHealth();
-
-    const status =
-        document.getElementById(
-            "bossStatus"
-        );
-
-    if (status) {
-
-        status.textContent =
-            "THE EYE HAS AWAKENED.";
-
-    }
-
-    alarmSound();
-
-    drawBoss();
+    $("bossText").textContent =
+        "It knows you're here.";
 }
 
+$("attackButton").addEventListener(
+    "click",
+    bossAttack
+);
 
-function updateBossHealth() {
+function bossAttack() {
+    if (!BOSS.active) return;
 
-    const bar =
-        document.getElementById(
-            "bossHealth"
-        );
+    BOSS.hp -= 10;
 
-    if (bar) {
+    if (BOSS.hp < 0) {
+        BOSS.hp = 0;
+    }
 
-        bar.style.width =
-            `${bossHP}%`;
+    updateBoss();
 
+    if (BOSS.hp === 0) {
+        BOSS.active = false;
+
+        flash();
+
+        $("bossText").textContent =
+            "CONNECTION SEVERED.";
+
+        later(() => {
+            startPressure();
+        }, 1300);
+    } else {
+        $("bossText").textContent =
+            "IT RESISTS.";
     }
 }
 
-
-function drawBoss() {
-
-    if (!bossCtx) return;
-
-
-    const width =
-        bossCanvas.width;
-
-    const height =
-        bossCanvas.height;
-
-
-    bossCtx.clearRect(
-        0,
-        0,
-        width,
-        height
-    );
-
-
-    /*
-       Dark red background.
-    */
-
-    const gradient =
-        bossCtx.createRadialGradient(
-            width / 2,
-            height / 2,
-            10,
-            width / 2,
-            height / 2,
-            width / 2
-        );
-
-
-    gradient.addColorStop(
-        0,
-        "#500000"
-    );
-
-    gradient.addColorStop(
-        1,
-        "#000000"
-    );
-
-
-    bossCtx.fillStyle =
-        gradient;
-
-    bossCtx.fillRect(
-        0,
-        0,
-        width,
-        height
-    );
-
-
-    const cx =
-        width / 2;
-
-    const cy =
-        height / 2;
-
-
-    /*
-       Eye.
-    */
-
-    bossCtx.fillStyle =
-        "#050505";
-
-
-    bossCtx.beginPath();
-
-    bossCtx.ellipse(
-        cx,
-        cy,
-        180,
-        110,
-        0,
-        0,
-        Math.PI * 2
-    );
-
-    bossCtx.fill();
-
-
-    bossCtx.strokeStyle =
-        "#ff0000";
-
-    bossCtx.lineWidth = 7;
-
-    bossCtx.stroke();
-
-
-    /*
-       Iris.
-    */
-
-    const iris =
-        bossCtx.createRadialGradient(
-            cx,
-            cy,
-            10,
-            cx,
-            cy,
-            125
-        );
-
-
-    iris.addColorStop(
-        0,
-        "#ff6666"
-    );
-
-    iris.addColorStop(
-        0.45,
-        "#d00000"
-    );
-
-    iris.addColorStop(
-        0.75,
-        "#600000"
-    );
-
-    iris.addColorStop(
-        1,
-        "#120000"
-    );
-
-
-    bossCtx.fillStyle =
-        iris;
-
-
-    bossCtx.beginPath();
-
-    bossCtx.arc(
-        cx,
-        cy,
-        125,
-        0,
-        Math.PI * 2
-    );
-
-    bossCtx.fill();
-
-
-    /*
-       Pupil.
-    */
-
-    bossCtx.fillStyle =
-        "#000";
-
-
-    bossCtx.beginPath();
-
-    bossCtx.ellipse(
-        cx,
-        cy,
-        28,
-        100,
-        0,
-        0,
-        Math.PI * 2
-    );
-
-    bossCtx.fill();
-
-
-    /*
-       Iris rays.
-    */
-
-    bossCtx.strokeStyle =
-        "rgba(255,0,0,.45)";
-
-    bossCtx.lineWidth = 2;
-
-
-    for (
-        let i = 0;
-        i < 20;
-        i++
-    ) {
-
-        const angle =
-            i *
-            Math.PI *
-            2 /
-            20;
-
-
-        bossCtx.beginPath();
-
-        bossCtx.moveTo(
-            cx +
-            Math.cos(angle) *
-            35,
-
-            cy +
-            Math.sin(angle) *
-            35
-        );
-
-
-        bossCtx.lineTo(
-            cx +
-            Math.cos(angle) *
-            115,
-
-            cy +
-            Math.sin(angle) *
-            115
-        );
-
-        bossCtx.stroke();
-    }
+function updateBoss() {
+    $("bossHp").style.width =
+        `${BOSS.hp}%`;
+
+    $("bossHpText").textContent =
+        `${BOSS.hp}%`;
 }
 
+/* =========================================================
+   PRESSURE TEST
+========================================================= */
 
-/* Boss attack */
-
-const attackButton =
-    document.getElementById(
-        "attackBtn"
-    );
-
-if (attackButton) {
-
-    attackButton.addEventListener(
-        "click",
-        () => {
-
-            initAudio();
-
-            if (
-                bossHP <= 0
-            ) {
-                return;
-            }
-
-
-            bossHP -= 10;
-
-            if (
-                bossHP < 0
-            ) {
-
-                bossHP = 0;
-
-            }
-
-
-            updateBossHealth();
-
-            drawBoss();
-
-            clickSound();
-
-
-            if (
-                bossHP === 0
-            ) {
-
-                successSound();
-
-                const status =
-                    document.getElementById(
-                        "bossStatus"
-                    );
-
-                if (status) {
-
-                    status.textContent =
-                        "THE EYE HAS BEEN SILENCED.";
-
-                }
-
-
-                setTimeout(
-                    startPressure,
-                    1600
-                );
-
-            }
-
+const PRESSURE = {
+    rules: [
+        {
+            text: "PRESS THE BUTTON.",
+            expected: "doNothing"
+        },
+        {
+            text: "DO NOT PRESS THE BUTTON.",
+            expected: "press"
+        },
+        {
+            text: "PRESS THE BUTTON ONCE.",
+            expected: "doNothing"
+        },
+        {
+            text: "DO NOT PRESS.",
+            expected: "press"
+        },
+        {
+            text: "PRESS.",
+            expected: "doNothing"
+        },
+        {
+            text: "DO NOT PRESS THE BUTTON.",
+            expected: "press"
         }
-    );
-}
+    ],
 
-
-/* ============================================================
-   DO NOT PRESS — UNDER PRESSURE
-   ============================================================ */
-
-let pressureTimer = null;
-
-let pressureSeconds = 60;
-
-let pressureRound = 0;
-
-let pressureRule = null;
-
-let pressurePressCount = 0;
-
-
-const PRESSURE_RULES = [
-
-    {
-        text:
-            "DO NOT PRESS THE BUTTON.",
-        answer:
-            "press"
-    },
-
-    {
-        text:
-            "PRESS THE BUTTON ONCE.",
-        answer:
-            "doNothing"
-    },
-
-    {
-        text:
-            "DO NOT PRESS IT.",
-        answer:
-            "press"
-    },
-
-    {
-        text:
-            "PRESS IT ONLY IF YOU DARE.",
-        answer:
-            "doNothing"
-    },
-
-    {
-        text:
-            "IGNORE THIS MESSAGE.",
-        answer:
-            "press"
-    },
-
-    {
-        text:
-            "DO NOT LISTEN TO THE INSTRUCTIONS.",
-        answer:
-            "doNothing"
-    },
-
-    {
-        text:
-            "PRESS THE BUTTON.",
-        answer:
-            "doNothing"
-    },
-
-    {
-        text:
-            "WHATEVER YOU DO, DO NOT PRESS IT.",
-        answer:
-            "press"
-    }
-
-];
-
+    index: 0,
+    waitingForNothing: false,
+    finished: false,
+    timer: 30,
+    timerId: null
+};
 
 function startPressure() {
+    clearTimers();
+
+    GAME.running = true;
+
+    setStage(
+        7,
+        "DO THE OPPOSITE"
+    );
 
     showScreen("pressure");
 
-    playMusic(
-        MUSIC.pressure
-    );
+    PRESSURE.index = 0;
+    PRESSURE.finished = false;
 
-    pressureSeconds = 60;
-    pressureRound = 0;
-    pressurePressCount = 0;
-
-    clearInterval(
-        pressureTimer
-    );
-
-
-    nextPressureRule();
-
-
-    pressureTimer =
-        setInterval(
-            () => {
-
-                pressureSeconds--;
-
-
-                const timer =
-                    document.getElementById(
-                        "pressureTimer"
-                    );
-
-                if (timer) {
-
-                    timer.textContent =
-                        pressureSeconds;
-
-                }
-
-
-                if (
-                    pressureSeconds <= 10 &&
-                    pressureSeconds > 0
-                ) {
-
-                    heartbeatSound();
-
-                }
-
-
-                if (
-                    pressureSeconds <= 0
-                ) {
-
-                    clearInterval(
-                        pressureTimer
-                    );
-
-                    successSound();
-
-
-                    const rule =
-                        document.getElementById(
-                            "pressureRule"
-                        );
-
-                    if (rule) {
-
-                        rule.textContent =
-                            "PRESSURE TEST COMPLETE.";
-
-                    }
-
-
-                    setTimeout(
-                        startSecurityGrid,
-                        1500
-                    );
-
-                }
-
-            },
-            1000
-        );
+    beginPressureRule();
 }
 
-
-function nextPressureRule() {
-
-    pressureRule =
-        PRESSURE_RULES[
-            pressureRound %
-            PRESSURE_RULES.length
-        ];
-
-
-    pressureRound++;
-
+function beginPressureRule() {
+    if (
+        PRESSURE.index >=
+        PRESSURE.rules.length
+    ) {
+        completePressure();
+        return;
+    }
 
     const rule =
-        document.getElementById(
-            "pressureRule"
-        );
+        PRESSURE.rules[
+            PRESSURE.index
+        ];
 
-    if (rule) {
+    $("pressureRule").textContent =
+        rule.text;
 
-        rule.textContent =
-            pressureRule.text;
+    $("pressureFeedback").textContent = "";
 
-    }
+    $("pressureProgress").style.width =
+        `${(
+            PRESSURE.index /
+            PRESSURE.rules.length
+        ) * 100}%`;
 
-
-    glitchSound();
-}
-
-
-/*
-   The trick:
-
-   The instructions deliberately conflict
-   with what the system expects.
-
-   She has to figure out the rule rather
-   than blindly obeying the text.
-*/
-
-const pressureButton =
-    document.getElementById(
-        "pressureButton"
-    );
-
-
-if (pressureButton) {
-
-    pressureButton.addEventListener(
-        "click",
-        () => {
-
-            initAudio();
-
-            pressurePressCount++;
-
-
-            /*
-               If the current rule expects a
-               press, advance.
-
-               If it says NOT to press,
-               the system treats the press
-               as the required contradiction.
-            */
-
-            if (
-                pressureRule.answer ===
-                "press"
-            ) {
-
-                clickSound();
-
-                setTimeout(
-                    nextPressureRule,
-                    350
-                );
-
-            }
-
-            else {
-
-                /*
-                   Wrong action.
-                */
-
-                errorSound();
-
-                const rule =
-                    document.getElementById(
-                        "pressureRule"
-                    );
-
-                if (rule) {
-
-                    rule.textContent =
-                        "WRONG. THINK BEFORE YOU OBEY.";
-
-                }
-
-
-                clearInterval(
-                    pressureTimer
-                );
-
-
-                setTimeout(
-                    startPressure,
-                    1300
-                );
-            }
-
-        }
-    );
-}
-
-
-/* ============================================================
-   SECURITY GRID
-   ============================================================ */
-
-let gridPath = [];
-
-let gridPosition = 0;
-
-
-function startSecurityGrid() {
-
-    showScreen("grid");
-
-    playMusic(
-        MUSIC.grid
-    );
-
-
-    const board =
-        document.getElementById(
-            "gridBoard"
-        );
-
-
-    if (!board) return;
-
-
-    board.innerHTML = "";
-
-    gridPosition = 0;
-
+    PRESSURE.waitingForNothing =
+        rule.expected === "doNothing";
 
     /*
-       8 x 8 grid.
+        IMPORTANT:
 
-       The player must follow the path.
+        The player's puzzle is intentionally inverted.
+
+        GAME SAYS PRESS
+        -> player must NOT press.
+
+        GAME SAYS DO NOT PRESS
+        -> player MUST press.
     */
 
-    gridPath = [
+    if (PRESSURE.waitingForNothing) {
+        $("pressureFeedback").textContent =
+            "WAIT.";
+        startNothingTimer();
+    }
+}
 
-        0,
-        1,
-        2,
-        10,
-        18,
-        26,
-        27,
-        35,
-        43,
-        51,
-        59,
-        60,
-        61,
-        62,
-        63
-
-    ];
-
-
-    const status =
-        document.getElementById(
-            "gridStatus"
-        );
-
-    if (status) {
-
-        status.textContent =
-            "BYPASS THE SECURITY GRID.";
-
+function startNothingTimer() {
+    if (PRESSURE.timerId) {
+        clearTimeout(PRESSURE.timerId);
     }
 
+    /*
+        We do NOT make the player wait 60 seconds.
+
+        Two seconds of deliberate inaction
+        completes a "do nothing" rule.
+    */
+
+    PRESSURE.timerId = setTimeout(() => {
+        if (
+            PRESSURE.waitingForNothing
+        ) {
+            pressureSuccess(
+                "GOOD. YOU DIDN'T OBEY."
+            );
+        }
+    }, 2000);
+
+    GAME.timers.push(
+        PRESSURE.timerId
+    );
+}
+
+$("pressureButton").addEventListener(
+    "click",
+    () => {
+
+        if (PRESSURE.finished) return;
+
+        const rule =
+            PRESSURE.rules[
+                PRESSURE.index
+            ];
+
+        /*
+            If the rule expects DO NOTHING,
+            pressing is an immediate failure.
+        */
+
+        if (
+            rule.expected ===
+            "doNothing"
+        ) {
+            pressureFail(
+                "YOU PRESSED WHEN YOU SHOULDN'T."
+            );
+            return;
+        }
+
+        /*
+            If the rule expects PRESS,
+            pressing is correct.
+        */
+
+        pressureSuccess(
+            "GOOD. YOU DISOBEYED."
+        );
+    }
+);
+
+function pressureSuccess(message) {
+    if (PRESSURE.finished) return;
+
+    PRESSURE.waitingForNothing = false;
+
+    $("pressureFeedback").textContent =
+        message;
+
+    PRESSURE.index++;
+
+    later(() => {
+        beginPressureRule();
+    }, 500);
+}
+
+function pressureFail(message) {
+    if (PRESSURE.finished) return;
+
+    $("pressureFeedback").textContent =
+        message;
+
+    flash();
+
+    later(() => {
+        PRESSURE.index = 0;
+        beginPressureRule();
+    }, 800);
+}
+
+function completePressure() {
+    PRESSURE.finished = true;
+
+    $("pressureProgress").style.width =
+        "100%";
+
+    $("pressureFeedback").textContent =
+        "TEST COMPLETE.";
+
+    later(() => {
+        startSecurity();
+    }, 1000);
+}
+
+/* =========================================================
+   SECURITY GRID
+========================================================= */
+
+const SECURITY = {
+    size: 8,
+    path: [],
+    position: 0,
+    active: false
+};
+
+function startSecurity() {
+    clearTimers();
+
+    GAME.running = true;
+
+    setStage(
+        8,
+        "FOLLOW THE SIGNAL"
+    );
+
+    showScreen("security");
+
+    createSecurityPath();
+    renderSecurityGrid();
+}
+
+function createSecurityPath() {
+    /*
+        Guaranteed valid path.
+
+        Start top-left.
+        Move across and down in a
+        predictable but hidden route.
+    */
+
+    SECURITY.path = [
+        0, 1, 2, 3,
+        11, 19, 27,
+        28, 29, 30, 31,
+        39, 47, 55,
+        56, 57, 58, 59,
+        60, 61, 62, 63
+    ];
+
+    SECURITY.position = 0;
+    SECURITY.active = true;
+}
+
+function renderSecurityGrid() {
+    const grid = $("securityGrid");
+
+    grid.innerHTML = "";
 
     for (
         let i = 0;
-        i < 64;
+        i < SECURITY.size *
+            SECURITY.size;
         i++
     ) {
-
         const cell =
-            document.createElement(
-                "button"
-            );
-
+            document.createElement("button");
 
         cell.className =
             "gridCell";
 
-
-        cell.dataset.index =
-            i;
-
+        cell.dataset.index = i;
 
         cell.addEventListener(
             "click",
-            () => {
-
-                initAudio();
-
-
-                if (
-                    i ===
-                    gridPath[
-                        gridPosition
-                    ]
-                ) {
-
-                    cell.classList.add(
-                        "safe"
-                    );
-
-
-                    gridPosition++;
-
-                    clickSound();
-
-
-                    if (
-                        gridPosition ===
-                        gridPath.length
-                    ) {
-
-                        successSound();
-
-
-                        if (status) {
-
-                            status.textContent =
-                                "SECURITY BYPASSED.";
-
-                        }
-
-
-                        setTimeout(
-                            startMemoryGame,
-                            1500
-                        );
-
-                    }
-
-                }
-
-                else {
-
-                    cell.classList.add(
-                        "wrong"
-                    );
-
-                    alarmSound();
-
-
-                    if (status) {
-
-                        status.textContent =
-                            "SECURITY BREACH.";
-
-                    }
-
-
-                    setTimeout(
-                        startSecurityGrid,
-                        900
-                    );
-
-                }
-
-            }
+            securityClick
         );
 
-
-        board.appendChild(
-            cell
-        );
+        grid.appendChild(cell);
     }
 }
 
+function securityClick(event) {
+    if (!SECURITY.active) return;
 
-/* ============================================================
-   10 SECOND MEMORY GAME
-   ============================================================ */
+    const index =
+        Number(
+            event.currentTarget
+                .dataset.index
+        );
 
-const MEMORY_OBJECTS = [
+    const expected =
+        SECURITY.path[
+            SECURITY.position
+        ];
 
-    {
-        name: "eye",
-        icon: "👁",
-        x: 12,
-        y: 20
-    },
+    if (index !== expected) {
+        event.currentTarget.classList.add(
+            "wrong"
+        );
 
-    {
-        name: "key",
-        icon: "🔑",
-        x: 75,
-        y: 20
-    },
+        $("securityFeedback").textContent =
+            "WRONG SIGNAL.";
 
-    {
-        name: "clock",
-        icon: "🕐",
-        x: 43,
-        y: 60
-    },
+        flash();
 
-    {
-        name: "camera",
-        icon: "📷",
-        x: 75,
-        y: 68
-    },
+        SECURITY.position = 0;
 
-    {
-        name: "file",
-        icon: "📁",
-        x: 15,
-        y: 67
-    },
+        document
+            .querySelectorAll(
+                ".gridCell"
+            )
+            .forEach(cell =>
+                cell.classList.remove(
+                    "active"
+                )
+            );
 
-    {
-        name: "red",
-        icon: "🔴",
-        x: 50,
-        y: 15
+        later(() => {
+            $("securityFeedback")
+                .textContent = "";
+        }, 500);
+
+        return;
     }
 
-];
+    event.currentTarget.classList.add(
+        "active"
+    );
 
+    SECURITY.position++;
 
-let memoryTimer = null;
+    if (
+        SECURITY.position >=
+        SECURITY.path.length
+    ) {
+        SECURITY.active = false;
 
+        $("securityFeedback")
+            .textContent =
+            "ACCESS GRANTED.";
 
-function startMemoryGame() {
+        later(() => {
+            startMemory();
+        }, 1000);
+    }
+}
+
+/* =========================================================
+   MEMORY
+========================================================= */
+
+const MEMORY = {
+    objects: [
+        {
+            id: "eye",
+            icon: "◉",
+            name: "EYE"
+        },
+        {
+            id: "key",
+            icon: "⚿",
+            name: "KEY"
+        },
+        {
+            id: "clock",
+            icon: "◷",
+            name: "CLOCK"
+        },
+        {
+            id: "camera",
+            icon: "▣",
+            name: "CAMERA"
+        },
+        {
+            id: "file",
+            icon: "▤",
+            name: "FILE"
+        },
+        {
+            id: "red",
+            icon: "●",
+            name: "RED"
+        }
+    ],
+
+    disappeared: null,
+    active: false,
+    timer: 8
+};
+
+function startMemory() {
+    clearTimers();
+
+    GAME.running = true;
+
+    setStage(
+        9,
+        "REMEMBER WHAT YOU SEE"
+    );
 
     showScreen("memory");
 
-    playMusic(
-        MUSIC.memory
-    );
+    MEMORY.active = true;
 
+    $("memoryQuestion")
+        .classList.add("hidden");
 
-    const room =
-        document.getElementById(
-            "memoryRoom"
-        );
+    renderMemoryObjects();
 
+    MEMORY.timer = 8;
 
-    if (!room) return;
+    $("memoryTimer").textContent =
+        MEMORY.timer;
 
+    const timer = every(() => {
+        MEMORY.timer--;
 
-    room.innerHTML = "";
+        $("memoryTimer").textContent =
+            MEMORY.timer;
 
+        if (MEMORY.timer <= 0) {
+            clearInterval(timer);
 
-    const answers =
-        document.getElementById(
-            "memoryAnswers"
-        );
-
-
-    if (answers) {
-
-        answers.classList.add(
-            "hidden"
-        );
-
-    }
-
-
-    const status =
-        document.getElementById(
-            "memoryStatus"
-        );
-
-
-    let seconds = 10;
-
-
-    if (status) {
-
-        status.textContent =
-            "MEMORIZE EVERYTHING. 10 SECONDS.";
-
-    }
-
-
-    MEMORY_OBJECTS.forEach(
-        object => {
-
-            const element =
-                document.createElement(
-                    "div"
+            GAME.intervals =
+                GAME.intervals.filter(
+                    id => id !== timer
                 );
 
-
-            element.className =
-                "memoryObject";
-
-
-            element.textContent =
-                object.icon;
-
-
-            element.dataset.name =
-                object.name;
-
-
-            element.style.left =
-                `${object.x}%`;
-
-
-            element.style.top =
-                `${object.y}%`;
-
-
-            room.appendChild(
-                element
-            );
-
+            hideMemoryObject();
         }
-    );
+    }, 1000);
 
-
-    clearInterval(
-        memoryTimer
-    );
-
-
-    memoryTimer =
-        setInterval(
-            () => {
-
-                seconds--;
-
-
-                if (status) {
-
-                    status.textContent =
-                        `MEMORIZE EVERYTHING. ${seconds}`;
-
-                }
-
-
-                clickSound();
-
-
-                if (
-                    seconds <= 0
-                ) {
-
-                    clearInterval(
-                        memoryTimer
-                    );
-
-
-                    room.innerHTML = "";
-
-
-                    if (status) {
-
-                        status.textContent =
-                            "TIME IS UP.";
-
-                    }
-
-
-                    if (answers) {
-
-                        answers.classList.remove(
-                            "hidden"
-                        );
-
-                    }
-
-                }
-
-            },
-            1000
-        );
+    GAME.intervals.push(timer);
 }
 
+function renderMemoryObjects() {
+    const container =
+        $("memoryObjects");
 
-/* ============================================================
-   MEMORY ANSWERS
-   ============================================================ */
+    container.innerHTML = "";
 
-document
-    .querySelectorAll(
-        "[data-answer]"
-    )
-    .forEach(
-        button => {
+    MEMORY.objects.forEach(obj => {
+        const element =
+            document.createElement("div");
 
-            button.addEventListener(
-                "click",
-                () => {
+        element.className =
+            "memoryObject";
 
-                    initAudio();
+        element.dataset.id =
+            obj.id;
 
+        element.innerHTML = `
+            <div class="memoryIcon">
+                ${obj.icon}
+            </div>
+            <div class="memoryName">
+                ${obj.name}
+            </div>
+        `;
 
-                    if (
-                        button.dataset.answer ===
-                        "clock"
-                    ) {
+        container.appendChild(element);
+    });
+}
 
-                        successSound();
+function hideMemoryObject() {
+    MEMORY.disappeared =
+        MEMORY.objects[
+            randomInt(
+                0,
+                MEMORY.objects.length - 1
+            )
+        ];
 
+    /*
+        Only ONE object disappears.
+        This fixes the old version where the
+        whole memory board vanished.
+    */
 
-                        const status =
-                            document.getElementById(
-                                "memoryStatus"
-                            );
-
-
-                        if (status) {
-
-                            status.textContent =
-                                "MEMORY VERIFIED.";
-
-                        }
-
-
-                        setTimeout(
-                            startEyeGame,
-                            1400
-                        );
-
-                    }
-
-                    else {
-
-                        errorSound();
-
-
-                        const status =
-                            document.getElementById(
-                                "memoryStatus"
-                            );
-
-
-                        if (status) {
-
-                            status.textContent =
-                                "INCORRECT. TRY AGAIN.";
-
-                        }
-
-
-                        setTimeout(
-                            startMemoryGame,
-                            1100
-                        );
-
-                    }
-
-                }
-            );
-
-        }
-    );
-
-
-/* ============================================================
-   THE EYE
-   ============================================================ */
-
-let realEye = null;
-
-
-function startEyeGame() {
-
-    showScreen("eye");
-
-    playMusic(
-        MUSIC.eye
-    );
-
-
-    const field =
-        document.getElementById(
-            "eyeField"
+    const target =
+        document.querySelector(
+            `.memoryObject[data-id="${MEMORY.disappeared.id}"]`
         );
 
+    if (target) {
+        target.remove();
+    }
 
-    if (!field) return;
+    $("memoryTimer").textContent = "";
 
+    later(() => {
+        $("memoryQuestion")
+            .classList.remove("hidden");
+
+        createMemoryAnswers();
+    }, 700);
+}
+
+function createMemoryAnswers() {
+    const container =
+        $("memoryAnswers");
+
+    container.innerHTML = "";
+
+    const shuffled = [
+        ...MEMORY.objects
+    ].sort(() => Math.random() - 0.5);
+
+    shuffled.forEach(obj => {
+        const button =
+            document.createElement("button");
+
+        button.className =
+            "answerButton";
+
+        button.textContent =
+            obj.name;
+
+        button.addEventListener(
+            "click",
+            () => memoryAnswer(obj.id)
+        );
+
+        container.appendChild(button);
+    });
+}
+
+function memoryAnswer(id) {
+    if (!MEMORY.active) return;
+
+    if (
+        id ===
+        MEMORY.disappeared.id
+    ) {
+        MEMORY.active = false;
+
+        $("memoryFeedback")
+            .textContent =
+            "CORRECT.";
+
+        later(() => {
+            startEyeHunt();
+        }, 1000);
+    } else {
+        $("memoryFeedback")
+            .textContent =
+            "INCORRECT. REMEMBER AGAIN.";
+
+        later(() => {
+            startMemory();
+        }, 900);
+    }
+}
+
+/* =========================================================
+   EYE HUNT
+========================================================= */
+
+const EYE_HUNT = {
+    total: 18,
+    target: null,
+    active: false,
+    eyes: []
+};
+
+function startEyeHunt() {
+    clearTimers();
+
+    GAME.running = true;
+
+    setStage(
+        10,
+        "FIND THE ONE THAT WATCHES"
+    );
+
+    showScreen("eyeHunt");
+
+    EYE_HUNT.active = true;
+
+    $("eyeFeedback").textContent =
+        "";
+
+    createEyes();
+}
+
+function createEyes() {
+    const field =
+        $("eyeField");
 
     field.innerHTML = "";
 
+    EYE_HUNT.eyes = [];
 
-    const status =
-        document.getElementById(
-            "eyeStatus"
-        );
+    /*
+        Generate positions with spacing checks.
+        This prevents overlapping eyes.
+    */
 
-
-    if (status) {
-
-        status.textContent =
-            "ONE OF THEM IS WATCHING.";
-
-    }
-
-
-    const correctIndex =
-        Math.floor(
-            Math.random() * 24
-        );
-
+    const positions = [];
 
     for (
         let i = 0;
-        i < 24;
+        i < EYE_HUNT.total;
         i++
     ) {
+        let x;
+        let y;
+        let attempts = 0;
 
-        const eye =
-            document.createElement(
-                "button"
-            );
+        do {
+            x = randomInt(3, 92);
+            y = randomInt(5, 88);
+            attempts++;
+        } while (
+            positions.some(pos =>
+                Math.hypot(
+                    pos.x - x,
+                    pos.y - y
+                ) < 8
+            ) &&
+            attempts < 100
+        );
 
+        positions.push({ x, y });
+    }
 
-        eye.className =
-            "eye";
+    EYE_HUNT.target =
+        randomInt(
+            0,
+            EYE_HUNT.total - 1
+        );
 
+    positions.forEach(
+        (position, index) => {
 
-        eye.textContent =
-            "👁";
+            const eye =
+                document.createElement(
+                    "button"
+                );
 
+            eye.className =
+                "eyeTarget";
 
-        eye.style.left =
-            `${Math.random() * 90}%`;
+            eye.style.left =
+                `${position.x}%`;
 
+            eye.style.top =
+                `${position.y}%`;
 
-        eye.style.top =
-            `${Math.random() * 82}%`;
+            /*
+                The real Eye subtly behaves
+                differently.
 
+                Its pupil is brighter.
+            */
 
-        if (
-            i === correctIndex
-        ) {
-
-            realEye = eye;
+            if (
+                index ===
+                EYE_HUNT.target
+            ) {
+                eye.dataset.real =
+                    "true";
+            }
 
             eye.addEventListener(
                 "click",
-                correctEye
+                () => eyeClicked(index)
             );
 
+            field.appendChild(eye);
+
+            EYE_HUNT.eyes.push(eye);
         }
-
-        else {
-
-            eye.addEventListener(
-                "click",
-                wrongEye
-            );
-
-        }
-
-
-        field.appendChild(
-            eye
-        );
-
-    }
-
-
-    glitchSound();
-}
-
-
-function wrongEye() {
-
-    errorSound();
-
-
-    const status =
-        document.getElementById(
-            "eyeStatus"
-        );
-
-
-    if (status) {
-
-        status.textContent =
-            "NO. IT IS STILL WATCHING.";
-
-    }
-
-
-    document
-        .querySelectorAll(
-            ".eye"
-        )
-        .forEach(
-            eye => {
-
-                eye.style.transform =
-                    `translate(
-                        ${Math.random() * 30 - 15}px,
-                        ${Math.random() * 30 - 15}px
-                    )`;
-
-            }
-        );
-}
-
-
-function correctEye() {
-
-    successSound();
-
-
-    const status =
-        document.getElementById(
-            "eyeStatus"
-        );
-
-
-    if (status) {
-
-        status.textContent =
-            "YOU FOUND ME.";
-
-    }
-
-
-    document
-        .querySelectorAll(
-            ".eye"
-        )
-        .forEach(
-            eye => {
-
-                if (
-                    eye !== realEye
-                ) {
-
-                    eye.style.opacity =
-                        "0";
-
-                }
-
-            }
-        );
-
-
-    if (realEye) {
-
-        realEye.style.transform =
-            "scale(2.5)";
-
-        realEye.style.color =
-            "#ff0000";
-
-        realEye.style.zIndex =
-            "999";
-
-    }
-
-
-    setTimeout(
-        () => {
-
-            stopMusic();
-
-            open3DArchive();
-
-        },
-        2200
     );
-}
-
-
-/* ============================================================
-   FINAL 3D ARCHIVE
-   ============================================================ */
-
-function open3DArchive() {
 
     /*
-       Your separate 3D game stays in its own file.
+        Give the player a clue after a short delay.
+        The correct Eye will briefly pulse.
     */
 
-    window.location.href =
-        "final-archive-3d.html";
+    later(() => {
+        if (!EYE_HUNT.active) return;
+
+        const target =
+            EYE_HUNT.eyes[
+                EYE_HUNT.target
+            ];
+
+        if (target) {
+            target.style.borderColor =
+                "#fff";
+
+            later(() => {
+                if (target) {
+                    target.style.borderColor =
+                        "";
+                }
+            }, 300);
+        }
+    }, 1500);
 }
 
+function eyeClicked(index) {
+    if (!EYE_HUNT.active) return;
 
-/* ============================================================
-   SAFETY:
-   START AUDIO AFTER ANY USER TOUCH
-   ============================================================ */
+    if (
+        index ===
+        EYE_HUNT.target
+    ) {
+        EYE_HUNT.active = false;
 
-document.addEventListener(
-    "pointerdown",
-    () => {
+        $("eyeFeedback")
+            .textContent =
+            "YOU FOUND ME.";
 
-        initAudio();
+        flash();
 
-    },
-    {
-        once: true
+        later(() => {
+            showFinalArchive();
+        }, 1200);
+
+        return;
     }
-);
 
+    const eye =
+        EYE_HUNT.eyes[index];
 
-/* ============================================================
-   BLACK IRIS CONSOLE MESSAGE
-   ============================================================ */
+    eye.style.opacity = "0.15";
 
-console.log(
-`
-╔══════════════════════════════════════╗
-║          BLACK IRIS ARCHIVE          ║
-║              ONLINE                  ║
-╠══════════════════════════════════════╣
-║ PAC-MAN MAPS ................. 05    ║
-║ RED EYE BOSS .................. OK    ║
-║ PRESSURE TEST ................. OK    ║
-║ SECURITY GRID ................. OK    ║
-║ MEMORY TEST ................... OK    ║
-║ THE EYE ....................... OK    ║
-║ 3D ARCHIVE .................... READY ║
-╚══════════════════════════════════════╝
-`
-);
+    $("eyeFeedback")
+        .textContent =
+        "NOT THIS ONE.";
+
+    later(() => {
+        $("eyeFeedback")
+            .textContent = "";
+    }, 400);
+}
+
+/* =========================================================
+   FINAL ARCHIVE
+========================================================= */
+
+function showFinalArchive() {
+    clearTimers();
+
+    GAME.running = true;
+
+    setStage(
+        11,
+        "ARCHIVE COMPLETE"
+    );
+
+    showScreen("final");
+
+    $("finalTitle").textContent =
+        "YOU FOUND ME.";
+
+    $("finalText").textContent =
+        "But this was never the end.";
+}
+
+$("enterFinalButton")
+    .addEventListener(
+        "click",
+        () => {
+
+            $("finalTitle")
+                .textContent =
+                "ARCHIVE UNSEALED.";
+
+            $("finalText")
+                .textContent =
+                "Something is still waiting inside.";
+
+            $("enterFinalButton")
+                .textContent =
+                "CLOSE ARCHIVE";
+
+            $("enterFinalButton")
+                .onclick = () => {
+                    $("finalText")
+                        .textContent =
+                        "CONNECTION TERMINATED.";
+                };
+        }
+    );
+
+/* =========================================================
+   RESTART
+========================================================= */
+
+$("restartButton")
+    .addEventListener(
+        "click",
+        () => {
+            location.reload();
+        }
+    );
+
+/* =========================================================
+   SAFETY CHECKS
+========================================================= */
+
+(function bootCheck() {
+
+    const required = [
+        "startButton",
+        "pacmanCanvas",
+        "attackButton",
+        "pressureButton",
+        "securityGrid",
+        "memoryObjects",
+        "eyeField",
+        "enterFinalButton"
+    ];
+
+    const missing =
+        required.filter(
+            id => !$(id)
+        );
+
+    if (missing.length) {
+        crash(
+            "Missing required elements: " +
+            missing.join(", ")
+        );
+        return;
+    }
+
+})();
