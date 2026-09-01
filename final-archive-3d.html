@@ -199,6 +199,17 @@
 (function(){
 "use strict";
 
+// Surface any runtime error visibly instead of failing silently — makes
+// on-device debugging possible without a dev console.
+window.addEventListener('error', (e)=>{
+  const note = document.getElementById('loadingNote');
+  if(note){
+    note.style.color = '#ff5b6a';
+    note.textContent = 'ERROR: ' + (e.message || 'unknown') +
+      (e.filename ? ' @ line ' + e.lineno : '');
+  }
+});
+
 /* =========================================================================
    AUDIO ARCHITECTURE (placeholders only — safe with zero audio files)
    Future files:
@@ -781,7 +792,17 @@ function initThree(){
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(72, window.innerWidth/window.innerHeight, 0.1, 200);
   camera.rotation.order = 'YXZ';
-  renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
+  try{
+    renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
+  }catch(e){
+    renderer = null;
+  }
+  if(!renderer || !renderer.getContext()){
+    document.getElementById('loadingNote').textContent =
+      'WEBGL UNAVAILABLE — this browser/device cannot render the 3D scene.';
+    document.getElementById('loadingNote').style.color = '#ff5b6a';
+    throw new Error('WebGL context could not be created');
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = false;
@@ -800,18 +821,27 @@ function initThree(){
   player.floor = 0;
   applyFogForFloor(0);
 
+  scene.background = new THREE.Color(0x92aab5);
+
   window.addEventListener('resize', onResize);
+  // Some browsers do not fire 'resize' on fullscreen transitions, which can
+  // leave the canvas's internal resolution mismatched with the viewport.
+  // Force a resize pass shortly after any fullscreen/orientation change.
+  ['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange','orientationchange']
+    .forEach(evt => document.addEventListener(evt, ()=> setTimeout(onResize, 120)));
 }
 function onResize(){
-  camera.aspect = window.innerWidth/window.innerHeight;
+  const w = window.innerWidth, h = window.innerHeight;
+  camera.aspect = w/h;
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(w, h);
 }
 function applyFogForFloor(idx){
   const fd = floors[idx].fog;
   scene.fog.color.setHex(fd.color);
   scene.fog.near = fd.near;
   scene.fog.far = fd.far;
+  scene.background.setHex(fd.color);
   document.body.style.background = '#' + fd.color.toString(16).padStart(6,'0');
 }
 
@@ -1236,8 +1266,13 @@ function startGame(){
   const el = document.documentElement;
   try{
     const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
-    if(req) req.call(el).catch(()=>{});
+    if(req){
+      const res = req.call(el);
+      if(res && res.then) res.then(()=> setTimeout(onResize,120)).catch(()=> setTimeout(onResize,120));
+      else setTimeout(onResize, 120);
+    }
   }catch(e){}
+  setTimeout(onResize, 400); // final safety pass regardless of fullscreen outcome
 
   if(!isTouchDevice){
     const canvas = document.getElementById('gameCanvas');
