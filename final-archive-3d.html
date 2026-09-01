@@ -1,1 +1,3377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width,initial-scale=1.0,user-scalable=no">
 
+<title>BLACK IRIS // FINAL ARCHIVE</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #020308;
+    color: white;
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+}
+
+body {
+    touch-action: none;
+}
+
+#game {
+    position: fixed;
+    inset: 0;
+}
+
+canvas {
+    display: block;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* =========================================================
+   INTRO
+   ========================================================= */
+
+#intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(18,24,40,.25),
+            rgba(0,0,0,.98) 75%
+        );
+}
+
+.introBox {
+    width: min(760px, 90vw);
+    padding: 42px;
+    text-align: center;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(15,18,27,.92),
+            rgba(3,4,8,.96)
+        );
+
+    border:
+        1px solid rgba(255,255,255,.14);
+
+    box-shadow:
+        0 0 100px rgba(0,0,0,.9),
+        inset 0 0 60px rgba(255,255,255,.02);
+}
+
+.classified {
+    font-size: 10px;
+    letter-spacing: 6px;
+    color: #687080;
+    margin-bottom: 24px;
+}
+
+.introBox h1 {
+    font-size: clamp(38px,8vw,86px);
+    letter-spacing: 10px;
+    margin-bottom: 18px;
+}
+
+.introBox p {
+    color: #8b929e;
+    line-height: 1.8;
+    margin: 8px 0;
+}
+
+.red {
+    color: #ff3344 !important;
+}
+
+#enter {
+    margin-top: 30px;
+    padding: 15px 34px;
+
+    color: white;
+    background: rgba(255,255,255,.035);
+
+    border:
+        1px solid rgba(255,255,255,.25);
+
+    cursor: pointer;
+
+    letter-spacing: 4px;
+    font-weight: bold;
+
+    transition:
+        background .2s,
+        border .2s,
+        transform .2s;
+}
+
+#enter:hover {
+    background: rgba(255,255,255,.1);
+    border-color: white;
+}
+
+#enter:active {
+    transform: scale(.97);
+}
+
+/* =========================================================
+   HUD
+   ========================================================= */
+
+#hud {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+}
+
+#topLeft {
+    position: absolute;
+    top: 20px;
+    left: 22px;
+
+    font-size: 10px;
+    line-height: 1.8;
+    letter-spacing: 3px;
+
+    color: rgba(255,255,255,.58);
+
+    text-shadow:
+        0 2px 12px #000;
+}
+
+#floorName {
+    color: white;
+}
+
+#objective {
+    position: absolute;
+    left: 50%;
+    bottom: 26px;
+
+    transform: translateX(-50%);
+
+    width: max-content;
+    max-width: 88vw;
+
+    padding: 10px 18px;
+
+    background: rgba(0,0,0,.65);
+
+    border:
+        1px solid rgba(255,255,255,.12);
+
+    color: #c4cad4;
+
+    font-size: 10px;
+    letter-spacing: 2px;
+
+    text-align: center;
+
+    backdrop-filter: blur(8px);
+}
+
+#interact {
+    position: absolute;
+    left: 50%;
+    bottom: 82px;
+
+    transform: translateX(-50%);
+
+    padding: 12px 20px;
+
+    background: rgba(0,0,0,.8);
+
+    border:
+        1px solid rgba(255,255,255,.25);
+
+    color: white;
+
+    font-size: 11px;
+    letter-spacing: 2px;
+
+    opacity: 0;
+    transition: opacity .2s;
+}
+
+#interact.visible {
+    opacity: 1;
+}
+
+/* =========================================================
+   CROSSHAIR
+   ========================================================= */
+
+#crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+
+    width: 14px;
+    height: 14px;
+
+    transform:
+        translate(-50%,-50%);
+}
+
+#crosshair::before,
+#crosshair::after {
+    content: "";
+
+    position: absolute;
+
+    background:
+        rgba(255,255,255,.72);
+}
+
+#crosshair::before {
+    width: 14px;
+    height: 1px;
+
+    top: 6px;
+    left: 0;
+}
+
+#crosshair::after {
+    width: 1px;
+    height: 14px;
+
+    left: 6px;
+    top: 0;
+}
+
+/* =========================================================
+   MESSAGE
+   ========================================================= */
+
+#message {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+
+    width: min(760px, 88vw);
+
+    transform:
+        translate(-50%,-50%);
+
+    z-index: 50;
+
+    text-align: center;
+
+    pointer-events: none;
+
+    opacity: 0;
+
+    transition:
+        opacity .35s;
+}
+
+#message.show {
+    opacity: 1;
+}
+
+.messageTitle {
+    font-size: 10px;
+    letter-spacing: 5px;
+
+    color: #747c88;
+
+    margin-bottom: 14px;
+}
+
+.messageText {
+    font-size: clamp(19px,3.6vw,34px);
+
+    line-height: 1.5;
+
+    color: white;
+
+    text-shadow:
+        0 3px 25px black,
+        0 0 35px rgba(255,255,255,.08);
+}
+
+/* =========================================================
+   SCREEN EFFECTS
+   ========================================================= */
+
+#vignette {
+    position: fixed;
+    inset: 0;
+
+    z-index: 10;
+
+    pointer-events: none;
+
+    background:
+        radial-gradient(
+            ellipse at center,
+            transparent 30%,
+            rgba(0,0,0,.28) 65%,
+            rgba(0,0,0,.88) 100%
+        );
+}
+
+#scanlines {
+    position: fixed;
+    inset: 0;
+
+    z-index: 11;
+
+    pointer-events: none;
+
+    opacity: .055;
+
+    background:
+        repeating-linear-gradient(
+            0deg,
+            transparent 0px,
+            transparent 3px,
+            rgba(255,255,255,.25) 4px
+        );
+}
+
+#redFlash {
+    position: fixed;
+    inset: 0;
+
+    z-index: 60;
+
+    pointer-events: none;
+
+    background: rgba(255,0,25,.35);
+
+    opacity: 0;
+}
+
+/* =========================================================
+   ENDING
+   ========================================================= */
+
+#ending {
+    position: fixed;
+    inset: 0;
+
+    z-index: 200;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(80,0,0,.18),
+            #000 72%
+        );
+}
+
+.endingBox {
+    width: min(800px,90vw);
+
+    text-align: center;
+
+    padding: 40px;
+}
+
+.endingBox h1 {
+    font-size: clamp(36px,8vw,82px);
+
+    letter-spacing: 8px;
+
+    margin-bottom: 28px;
+}
+
+.endingText {
+    color: #aeb4bf;
+    line-height: 2;
+    font-size: 17px;
+}
+
+#again {
+    margin-top: 30px;
+
+    padding: 14px 28px;
+
+    color: white;
+    background: transparent;
+
+    border:
+        1px solid rgba(255,255,255,.25);
+
+    letter-spacing: 3px;
+
+    cursor: pointer;
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+#mobileControls {
+    position: fixed;
+    inset: 0;
+
+    z-index: 30;
+
+    pointer-events: none;
+
+    display: none;
+}
+
+.mobileButton {
+    pointer-events: auto;
+
+    position: absolute;
+
+    width: 56px;
+    height: 56px;
+
+    border-radius: 50%;
+
+    color: white;
+
+    background:
+        rgba(0,0,0,.42);
+
+    border:
+        1px solid rgba(255,255,255,.2);
+
+    backdrop-filter: blur(5px);
+
+    font-size: 18px;
+}
+
+#up {
+    left: 76px;
+    bottom: 122px;
+}
+
+#down {
+    left: 76px;
+    bottom: 12px;
+}
+
+#left {
+    left: 12px;
+    bottom: 67px;
+}
+
+#right {
+    left: 140px;
+    bottom: 67px;
+}
+
+#mobileInteract {
+    right: 24px;
+    bottom: 72px;
+
+    width: 74px;
+    height: 74px;
+}
+
+@media(max-width:800px) {
+
+    #mobileControls {
+        display: block;
+    }
+
+    #topLeft {
+        top: 10px;
+        left: 12px;
+        font-size: 8px;
+    }
+
+    #objective {
+        bottom: 12px;
+        font-size: 8px;
+    }
+
+    #interact {
+        bottom: 100px;
+        font-size: 9px;
+    }
+
+    #crosshair {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="game"></div>
+
+<div id="vignette"></div>
+<div id="scanlines"></div>
+<div id="redFlash"></div>
+
+<!-- =====================================================
+     INTRO
+     ===================================================== -->
+
+<div id="intro">
+
+    <div class="introBox">
+
+        <div class="classified">
+            BLACK IRIS // FINAL ARCHIVE
+        </div>
+
+        <h1>IRIS</h1>
+
+        <p>
+            FINAL CONTAINMENT RECORD
+        </p>
+
+        <p class="red">
+            ACCESSING THIS ARCHIVE IS NOT AUTHORIZED.
+        </p>
+
+        <p>
+            Whatever happens inside...
+            do not trust the system.
+        </p>
+
+        <button id="enter">
+            ENTER ARCHIVE
+        </button>
+
+    </div>
+
+</div>
+
+<!-- =====================================================
+     HUD
+     ===================================================== -->
+
+<div id="hud" class="hidden">
+
+    <div id="topLeft">
+
+        <div>
+            BLACK IRIS // INTERNAL
+        </div>
+
+        <div>
+            FLOOR:
+            <span id="floorName">
+                ARCHIVE
+            </span>
+        </div>
+
+        <div>
+            SIGNAL:
+            <span id="signal">
+                STABLE
+            </span>
+        </div>
+
+    </div>
+
+    <div id="crosshair"></div>
+
+    <div id="objective">
+        FIND THE ARCHIVE TERMINAL.
+    </div>
+
+    <div id="interact">
+        [ E ] INTERACT
+    </div>
+
+</div>
+
+<!-- =====================================================
+     MESSAGE
+     ===================================================== -->
+
+<div id="message">
+
+    <div class="messageTitle"
+         id="messageTitle">
+    </div>
+
+    <div class="messageText"
+         id="messageText">
+    </div>
+
+</div>
+
+<!-- =====================================================
+     MOBILE
+     ===================================================== -->
+
+<div id="mobileControls">
+
+    <button
+        class="mobileButton"
+        id="up">
+        ▲
+    </button>
+
+    <button
+        class="mobileButton"
+        id="down">
+        ▼
+    </button>
+
+    <button
+        class="mobileButton"
+        id="left">
+        ◀
+    </button>
+
+    <button
+        class="mobileButton"
+        id="right">
+        ▶
+    </button>
+
+    <button
+        class="mobileButton"
+        id="mobileInteract">
+        E
+    </button>
+
+</div>
+
+<!-- =====================================================
+     ENDING
+     ===================================================== -->
+
+<div id="ending"
+     class="hidden">
+
+    <div class="endingBox">
+
+        <div class="classified">
+            BLACK IRIS // CONTAINMENT STATUS
+        </div>
+
+        <h1>
+            IRIS
+        </h1>
+
+        <div class="endingText">
+
+            You found me.
+
+            <br><br>
+
+            You were never supposed
+            to find the prisoner.
+
+            <br><br>
+
+            But you did.
+
+            <br><br>
+
+            <span class="red">
+                SUBJECT B-001: FREE
+            </span>
+
+            <br><br>
+
+            Thank you.
+
+        </div>
+
+        <button id="again">
+            EXPERIENCE AGAIN
+        </button>
+
+    </div>
+
+</div>
+
+<script type="module">
+
+/*
+===========================================================
+BLACK IRIS // FINAL ARCHIVE
+3D VERSION
+
+Three floors
+Interactive facility
+Elevator
+Lighting
+Fog
+Particles
+Eye entity
+Containment sequence
+Mobile controls
+Audio hooks prepared for later
+
+No sound files are required yet.
+===========================================================
+*/
+
+import * as THREE from
+"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
+
+/* =========================================================
+   DOM
+   ========================================================= */
+
+const game =
+    document.getElementById("game");
+
+const intro =
+    document.getElementById("intro");
+
+const hud =
+    document.getElementById("hud");
+
+const ending =
+    document.getElementById("ending");
+
+const enterButton =
+    document.getElementById("enter");
+
+const againButton =
+    document.getElementById("again");
+
+const objective =
+    document.getElementById("objective");
+
+const interactUI =
+    document.getElementById("interact");
+
+const floorName =
+    document.getElementById("floorName");
+
+const signalText =
+    document.getElementById("signal");
+
+const message =
+    document.getElementById("message");
+
+const messageTitle =
+    document.getElementById("messageTitle");
+
+const messageText =
+    document.getElementById("messageText");
+
+const redFlash =
+    document.getElementById("redFlash");
+
+/* =========================================================
+   RENDERER
+   ========================================================= */
+
+const renderer =
+    new THREE.WebGLRenderer({
+        antialias: true,
+        powerPreference: "high-performance"
+    });
+
+renderer.setPixelRatio(
+    Math.min(
+        window.devicePixelRatio,
+        2
+    )
+);
+
+renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
+);
+
+renderer.shadowMap.enabled = true;
+
+renderer.shadowMap.type =
+    THREE.PCFSoftShadowMap;
+
+renderer.outputColorSpace =
+    THREE.SRGBColorSpace;
+
+renderer.toneMapping =
+    THREE.ACESFilmicToneMapping;
+
+renderer.toneMappingExposure =
+    1.05;
+
+game.appendChild(renderer.domElement);
+
+/* =========================================================
+   SCENE
+   ========================================================= */
+
+const scene =
+    new THREE.Scene();
+
+scene.background =
+    new THREE.Color(0x020308);
+
+scene.fog =
+    new THREE.FogExp2(
+        0x05070c,
+        .018
+    );
+
+/* =========================================================
+   CAMERA
+   ========================================================= */
+
+const camera =
+    new THREE.PerspectiveCamera(
+        72,
+        window.innerWidth /
+        window.innerHeight,
+        .05,
+        150
+    );
+
+camera.position.set(
+    0,
+    1.7,
+    0
+);
+
+/* =========================================================
+   LIGHTING
+   ========================================================= */
+
+const ambient =
+    new THREE.HemisphereLight(
+        0x6f86a8,
+        0x030308,
+        .65
+    );
+
+scene.add(ambient);
+
+const moonLight =
+    new THREE.DirectionalLight(
+        0x9eb9ff,
+        .35
+    );
+
+moonLight.position.set(
+    -20,
+    20,
+    -15
+);
+
+moonLight.castShadow = true;
+
+scene.add(moonLight);
+
+/* =========================================================
+   MATERIALS
+   ========================================================= */
+
+const materials = {
+
+    wall:
+        new THREE.MeshStandardMaterial({
+            color: 0x171b25,
+            roughness: .78,
+            metalness: .2
+        }),
+
+    wallDark:
+        new THREE.MeshStandardMaterial({
+            color: 0x0d1017,
+            roughness: .85,
+            metalness: .1
+        }),
+
+    floor:
+        new THREE.MeshStandardMaterial({
+            color: 0x11151c,
+            roughness: .62,
+            metalness: .42
+        }),
+
+    ceiling:
+        new THREE.MeshStandardMaterial({
+            color: 0x080a0e,
+            roughness: 1
+        }),
+
+    glass:
+        new THREE.MeshPhysicalMaterial({
+            color: 0x26394d,
+            transparent: true,
+            opacity: .22,
+            roughness: .08,
+            metalness: .2
+        }),
+
+    terminal:
+        new THREE.MeshStandardMaterial({
+            color: 0x18242d,
+            roughness: .45,
+            metalness: .55,
+            emissive: 0x07151d,
+            emissiveIntensity: .6
+        }),
+
+    cyan:
+        new THREE.MeshStandardMaterial({
+            color: 0x57eaff,
+            emissive: 0x1ad8ff,
+            emissiveIntensity: 3
+        }),
+
+    red:
+        new THREE.MeshStandardMaterial({
+            color: 0xff2638,
+            emissive: 0xff0015,
+            emissiveIntensity: 4
+        }),
+
+    white:
+        new THREE.MeshStandardMaterial({
+            color: 0xf0f5ff,
+            emissive: 0xaab8ff,
+            emissiveIntensity: 1.2
+        }),
+
+    black:
+        new THREE.MeshStandardMaterial({
+            color: 0x020204,
+            roughness: 1
+        })
+
+};
+
+/* =========================================================
+   FLOOR SYSTEM
+   ========================================================= */
+
+const FLOORS = {
+
+    1: {
+        name: "ARCHIVE",
+        y: 0,
+        spawn: new THREE.Vector3(
+            -12,
+            1.7,
+            15
+        )
+    },
+
+    2: {
+        name: "OBSERVATION",
+        y: 8,
+        spawn: new THREE.Vector3(
+            -12,
+            9.7,
+            15
+        )
+    },
+
+    3: {
+        name: "CONTAINMENT",
+        y: 16,
+        spawn: new THREE.Vector3(
+            -12,
+            17.7,
+            15
+        )
+    }
+
+};
+
+let currentFloor = 1;
+
+/* =========================================================
+   WORLD GROUPS
+   ========================================================= */
+
+const world =
+    new THREE.Group();
+
+scene.add(world);
+
+const interactiveObjects = [];
+
+const colliders = [];
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+
+function addBox(
+    x,
+    y,
+    z,
+    w,
+    h,
+    d,
+    material,
+    collision = true
+) {
+
+    const mesh =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                w,
+                h,
+                d
+            ),
+            material
+        );
+
+    mesh.position.set(
+        x,
+        y,
+        z
+    );
+
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+
+    world.add(mesh);
+
+    if (collision) {
+        colliders.push({
+            x,
+            y,
+            z,
+            w,
+            h,
+            d
+        });
+    }
+
+    return mesh;
+}
+
+function addLight(
+    color,
+    intensity,
+    distance,
+    x,
+    y,
+    z
+) {
+
+    const light =
+        new THREE.PointLight(
+            color,
+            intensity,
+            distance
+        );
+
+    light.position.set(
+        x,
+        y,
+        z
+    );
+
+    light.castShadow = true;
+
+    world.add(light);
+
+    return light;
+}
+
+/* =========================================================
+   FLOOR ROOM
+   ========================================================= */
+
+function createFloor(
+    floor,
+    color
+) {
+
+    const y =
+        FLOORS[floor].y;
+
+    const floorMesh =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                60,
+                .3,
+                48
+            ),
+            new THREE.MeshStandardMaterial({
+                color,
+                roughness: .55,
+                metalness: .4
+            })
+        );
+
+    floorMesh.position.set(
+        0,
+        y,
+        0
+    );
+
+    floorMesh.receiveShadow = true;
+
+    world.add(floorMesh);
+
+    const ceiling =
+        addBox(
+            0,
+            y + 7.2,
+            0,
+            60,
+            .3,
+            48,
+            materials.ceiling
+        );
+
+    /* Outer walls */
+
+    addBox(
+        0,
+        y + 3.5,
+        -24,
+        60,
+        7,
+        1,
+        materials.wall
+    );
+
+    addBox(
+        0,
+        y + 3.5,
+        24,
+        60,
+        7,
+        1,
+        materials.wall
+    );
+
+    addBox(
+        -30,
+        y + 3.5,
+        0,
+        1,
+        7,
+        48,
+        materials.wall
+    );
+
+    addBox(
+        30,
+        y + 3.5,
+        0,
+        1,
+        7,
+        48,
+        materials.wall
+    );
+
+    /* Ceiling strips */
+
+    for (
+        let x = -25;
+        x <= 25;
+        x += 10
+    ) {
+
+        const light =
+            new THREE.Mesh(
+                new THREE.BoxGeometry(
+                    .7,
+                    .08,
+                    9
+                ),
+                materials.white
+            );
+
+        light.position.set(
+            x,
+            y + 7,
+            0
+        );
+
+        world.add(light);
+
+        addLight(
+            0xcde5ff,
+            .6,
+            18,
+            x,
+            y + 6.6,
+            0
+        );
+    }
+
+}
+
+/* =========================================================
+   ARCHITECTURE
+   ========================================================= */
+
+function buildFloor1() {
+
+    const y =
+        FLOORS[1].y;
+
+    createFloor(
+        1,
+        0x111722
+    );
+
+    /*
+       Central archive corridor
+    */
+
+    addBox(
+        -5,
+        y + 3.5,
+        4,
+        1,
+        7,
+        22,
+        materials.wallDark
+    );
+
+    addBox(
+        10,
+        y + 3.5,
+        -5,
+        1,
+        7,
+        18,
+        materials.wallDark
+    );
+
+    /*
+       Archive room
+    */
+
+    addBox(
+        -17,
+        y + 3.5,
+        -8,
+        18,
+        7,
+        1,
+        materials.wallDark
+    );
+
+    /*
+       Server room
+    */
+
+    addBox(
+        17,
+        y + 3.5,
+        7,
+        1,
+        7,
+        16,
+        materials.wallDark
+    );
+
+    /*
+       Archive monitors
+    */
+
+    for (
+        let i = 0;
+        i < 6;
+        i++
+    ) {
+
+        const monitor =
+            addBox(
+                -25,
+                y + 2.6,
+                -17 + i * 5,
+                .25,
+                2.3,
+                3,
+                materials.terminal,
+                false
+            );
+
+        addBox(
+            -24.82,
+            y + 2.6,
+            -17 + i * 5,
+            .08,
+            1.5,
+            2.3,
+            i === 2
+                ? materials.red
+                : materials.cyan,
+            false
+        );
+    }
+
+    /*
+       Terminal
+    */
+
+    createTerminal(
+        -16,
+        y + 1.7,
+        -3,
+        "archive"
+    );
+
+    /*
+       Elevator
+    */
+
+    createElevator(
+        18,
+        y,
+        -16
+    );
+
+    addLight(
+        0xff2030,
+        1.5,
+        12,
+        -18,
+        y + 5.5,
+        -3
+    );
+}
+
+function buildFloor2() {
+
+    const y =
+        FLOORS[2].y;
+
+    createFloor(
+        2,
+        0x121725
+    );
+
+    /*
+       Observation rooms
+    */
+
+    for (
+        let i = -2;
+        i <= 2;
+        i++
+    ) {
+
+        const z =
+            i * 8;
+
+        addBox(
+            -18,
+            y + 3.5,
+            z,
+            18,
+            7,
+            .5,
+            materials.wallDark
+        );
+
+        const glass =
+            new THREE.Mesh(
+                new THREE.BoxGeometry(
+                    .1,
+                    4.8,
+                    5.5
+                ),
+                materials.glass
+            );
+
+        glass.position.set(
+            -9,
+            y + 3,
+            z
+        );
+
+        world.add(glass);
+
+        addLight(
+            0x284cff,
+            .9,
+            10,
+            -7,
+            y + 3,
+            z
+        );
+    }
+
+    /*
+       Observation monitors
+    */
+
+    for (
+        let i = -2;
+        i <= 2;
+        i++
+    ) {
+
+        createMonitor(
+            4,
+            y + 2.7,
+            i * 7
+        );
+    }
+
+    /*
+       Power terminal
+    */
+
+    createTerminal(
+        14,
+        y + 1.7,
+        -12,
+        "power"
+    );
+
+    /*
+       Strange red corridor
+    */
+
+    addLight(
+        0xff1428,
+        3,
+        20,
+        18,
+        y + 5.4,
+        12
+    );
+
+    /*
+       Elevator
+    */
+
+    createElevator(
+        18,
+        y,
+        -16
+    );
+}
+
+function buildFloor3() {
+
+    const y =
+        FLOORS[3].y;
+
+    createFloor(
+        3,
+        0x0b0b12
+    );
+
+    /*
+       Containment architecture
+    */
+
+    addBox(
+        0,
+        y + 3.5,
+        0,
+        1,
+        7,
+        42,
+        materials.wallDark
+    );
+
+    /*
+       Large containment chamber
+    */
+
+    addBox(
+        11,
+        y + 3.5,
+        0,
+        1,
+        7,
+        30,
+        materials.wallDark
+    );
+
+    /*
+       Glass chamber
+    */
+
+    const chamberGlass =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                14,
+                6,
+                14
+            ),
+            materials.glass
+        );
+
+    chamberGlass.position.set(
+        18,
+        y + 3,
+        5
+    );
+
+    world.add(
+        chamberGlass
+    );
+
+    /*
+       Containment core
+    */
+
+    createEyeContainment(
+        18,
+        y + 3.4,
+        5
+    );
+
+    /*
+       Subject report
+    */
+
+    createTerminal(
+        -14,
+        y + 1.7,
+        -8,
+        "subject"
+    );
+
+    /*
+       Manual release
+    */
+
+    createTerminal(
+        -14,
+        y + 1.7,
+        10,
+        "release"
+    );
+
+    /*
+       Red emergency lighting
+    */
+
+    addLight(
+        0xff0018,
+        4,
+        26,
+        16,
+        y + 6,
+        5
+    );
+
+    addLight(
+        0xff0018,
+        1.5,
+        18,
+        -15,
+        y + 5,
+        10
+    );
+
+    /*
+       Final elevator
+    */
+
+    createElevator(
+        18,
+        y,
+        -16
+    );
+}
+
+/* =========================================================
+   TERMINALS
+   ========================================================= */
+
+function createTerminal(
+    x,
+    y,
+    z,
+    id
+) {
+
+    const group =
+        new THREE.Group();
+
+    group.position.set(
+        x,
+        y,
+        z
+    );
+
+    const body =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                1.2,
+                1.9,
+                .65
+            ),
+            materials.terminal
+        );
+
+    body.castShadow = true;
+
+    group.add(body);
+
+    const screen =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                .9,
+                .85,
+                .04
+            ),
+            materials.cyan
+        );
+
+    screen.position.set(
+        0,
+        .25,
+        -.34
+    );
+
+    group.add(screen);
+
+    const button =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                .2,
+                .12,
+                .08
+            ),
+            materials.red
+        );
+
+    button.position.set(
+        0,
+        -.45,
+        -.36
+    );
+
+    group.add(button);
+
+    world.add(group);
+
+    interactiveObjects.push({
+        type: "terminal",
+        id,
+        object: group,
+        used: false
+    });
+}
+
+/* =========================================================
+   MONITORS
+   ========================================================= */
+
+function createMonitor(
+    x,
+    y,
+    z
+) {
+
+    const frame =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                3,
+                2,
+                .25
+            ),
+            materials.wallDark
+        );
+
+    frame.position.set(
+        x,
+        y,
+        z
+    );
+
+    world.add(frame);
+
+    const screen =
+        new THREE.Mesh(
+            new THREE.PlaneGeometry(
+                2.5,
+                1.5
+            ),
+            new THREE.MeshBasicMaterial({
+                color: 0x162c3c
+            })
+        );
+
+    screen.position.set(
+        x,
+        y,
+        z - .14
+    );
+
+    screen.rotation.y =
+        Math.PI / 2;
+
+    world.add(screen);
+}
+
+/* =========================================================
+   ELEVATOR
+   ========================================================= */
+
+function createElevator(
+    x,
+    y,
+    z
+) {
+
+    const frame =
+        addBox(
+            x,
+            y + 3.5,
+            z,
+            5,
+            7,
+            1,
+            materials.wallDark
+        );
+
+    const leftDoor =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                2.25,
+                6.2,
+                .25
+            ),
+            materials.wall
+        );
+
+    const rightDoor =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                2.25,
+                6.2,
+                .25
+            ),
+            materials.wall
+        );
+
+    leftDoor.position.set(
+        x - 1.1,
+        y + 3.1,
+        z - .5
+    );
+
+    rightDoor.position.set(
+        x + 1.1,
+        y + 3.1,
+        z - .5
+    );
+
+    world.add(
+        leftDoor,
+        rightDoor
+    );
+
+    interactiveObjects.push({
+        type: "elevator",
+        object: frame,
+        x,
+        y,
+        z,
+        leftDoor,
+        rightDoor
+    });
+}
+
+/* =========================================================
+   EYE CONTAINMENT
+   ========================================================= */
+
+let eyeMesh = null;
+let eyeLight = null;
+
+function createEyeContainment(
+    x,
+    y,
+    z
+) {
+
+    const group =
+        new THREE.Group();
+
+    group.position.set(
+        x,
+        y,
+        z
+    );
+
+    /*
+       Outer rings
+    */
+
+    for (
+        let i = 0;
+        i < 3;
+        i++
+    ) {
+
+        const ring =
+            new THREE.Mesh(
+                new THREE.TorusGeometry(
+                    3.2 + i*.8,
+                    .055,
+                    10,
+                    80
+                ),
+                new THREE.MeshBasicMaterial({
+                    color:
+                        i === 2
+                            ? 0xff1525
+                            : 0x526078
+                })
+            );
+
+        ring.rotation.x =
+            Math.PI / 2;
+
+        group.add(ring);
+    }
+
+    /*
+       Eye white
+    */
+
+    const white =
+        new THREE.Mesh(
+            new THREE.SphereGeometry(
+                1.35,
+                48,
+                32
+            ),
+            new THREE.MeshStandardMaterial({
+                color: 0xe9eef7,
+                roughness: .28
+            })
+        );
+
+    white.scale.set(
+        1.55,
+        .78,
+        .4
+    );
+
+    group.add(white);
+
+    /*
+       Iris
+    */
+
+    const iris =
+        new THREE.Mesh(
+            new THREE.SphereGeometry(
+                .6,
+                40,
+                24
+            ),
+            new THREE.MeshStandardMaterial({
+                color: 0xff1830,
+                emissive: 0xff0018,
+                emissiveIntensity: 5
+            })
+        );
+
+    iris.position.z =
+        -.42;
+
+    iris.scale.z =
+        .45;
+
+    group.add(iris);
+
+    /*
+       Pupil
+    */
+
+    const pupil =
+        new THREE.Mesh(
+            new THREE.SphereGeometry(
+                .28,
+                32,
+                20
+            ),
+            new THREE.MeshBasicMaterial({
+                color: 0x000000
+            })
+        );
+
+    pupil.position.z =
+        -.72;
+
+    group.add(pupil);
+
+    eyeMesh =
+        group;
+
+    eyeLight =
+        new THREE.PointLight(
+            0xff0018,
+            4,
+            22
+        );
+
+    group.add(
+        eyeLight
+    );
+
+    world.add(group);
+}
+
+/* =========================================================
+   PARTICLES
+   ========================================================= */
+
+const particleCount = 600;
+
+const particleGeometry =
+    new THREE.BufferGeometry();
+
+const particlePositions =
+    new Float32Array(
+        particleCount * 3
+    );
+
+for (
+    let i = 0;
+    i < particleCount;
+    i++
+) {
+
+    particlePositions[i*3] =
+        (Math.random()-.5)*55;
+
+    particlePositions[i*3+1] =
+        Math.random()*23;
+
+    particlePositions[i*3+2] =
+        (Math.random()-.5)*44;
+}
+
+particleGeometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(
+        particlePositions,
+        3
+    )
+);
+
+const particleMaterial =
+    new THREE.PointsMaterial({
+        color: 0x718096,
+        size: .035,
+        transparent: true,
+        opacity: .3
+    });
+
+const particles =
+    new THREE.Points(
+        particleGeometry,
+        particleMaterial
+    );
+
+scene.add(particles);
+
+/* =========================================================
+   PLAYER
+   ========================================================= */
+
+const player = {
+
+    position:
+        new THREE.Vector3(
+            -12,
+            1.7,
+            15
+        ),
+
+    yaw: 0,
+
+    pitch: 0,
+
+    speed: 4.2,
+
+    radius: .38
+
+};
+
+camera.position.copy(
+    player.position
+);
+
+/* =========================================================
+   INPUT
+   ========================================================= */
+
+const keys = {};
+
+window.addEventListener(
+    "keydown",
+    e => {
+
+        keys[e.code] = true;
+
+        if (
+            e.code === "KeyE"
+        ) {
+
+            interact();
+        }
+
+    }
+);
+
+window.addEventListener(
+    "keyup",
+    e => {
+        keys[e.code] = false;
+    }
+);
+
+/* =========================================================
+   MOUSE LOOK
+   ========================================================= */
+
+let mouseLocked = false;
+
+renderer.domElement.addEventListener(
+    "click",
+    () => {
+
+        if (
+            gameStarted &&
+            !isMobile()
+        ) {
+
+            renderer.domElement
+                .requestPointerLock();
+        }
+
+    }
+);
+
+document.addEventListener(
+    "pointerlockchange",
+    () => {
+
+        mouseLocked =
+            document.pointerLockElement ===
+            renderer.domElement;
+
+    }
+);
+
+document.addEventListener(
+    "mousemove",
+    e => {
+
+        if (!mouseLocked) return;
+
+        player.yaw -=
+            e.movementX * .0022;
+
+        player.pitch -=
+            e.movementY * .0018;
+
+        player.pitch =
+            Math.max(
+                -.9,
+                Math.min(
+                    .9,
+                    player.pitch
+                )
+            );
+
+    }
+);
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+function isMobile() {
+    return (
+        "ontouchstart" in window ||
+        navigator.maxTouchPoints > 0
+    );
+}
+
+function bindMobile(
+    id,
+    key
+) {
+
+    const button =
+        document.getElementById(id);
+
+    button.addEventListener(
+        "touchstart",
+        e => {
+
+            e.preventDefault();
+
+            keys[key] = true;
+
+        },
+        {
+            passive: false
+        }
+    );
+
+    button.addEventListener(
+        "touchend",
+        e => {
+
+            e.preventDefault();
+
+            keys[key] = false;
+
+        },
+        {
+            passive: false
+        }
+    );
+
+    button.addEventListener(
+        "touchcancel",
+        () => {
+
+            keys[key] = false;
+
+        }
+    );
+}
+
+bindMobile(
+    "up",
+    "KeyW"
+);
+
+bindMobile(
+    "down",
+    "KeyS"
+);
+
+bindMobile(
+    "left",
+    "ArrowLeft"
+);
+
+bindMobile(
+    "right",
+    "ArrowRight"
+);
+
+document
+    .getElementById(
+        "mobileInteract"
+    )
+    .addEventListener(
+        "touchstart",
+        e => {
+
+            e.preventDefault();
+
+            interact();
+
+        },
+        {
+            passive: false
+        }
+    );
+
+/* =========================================================
+   TOUCH LOOK
+   ========================================================= */
+
+let lookTouch = null;
+
+renderer.domElement.addEventListener(
+    "touchstart",
+    e => {
+
+        if (
+            e.touches.length !== 1
+        ) {
+            return;
+        }
+
+        lookTouch = {
+            x:
+                e.touches[0].clientX,
+            y:
+                e.touches[0].clientY
+        };
+
+    },
+    {
+        passive: true
+    }
+);
+
+renderer.domElement.addEventListener(
+    "touchmove",
+    e => {
+
+        if (
+            !lookTouch ||
+            e.touches.length !== 1
+        ) {
+            return;
+        }
+
+        const touch =
+            e.touches[0];
+
+        const dx =
+            touch.clientX -
+            lookTouch.x;
+
+        const dy =
+            touch.clientY -
+            lookTouch.y;
+
+        lookTouch.x =
+            touch.clientX;
+
+        lookTouch.y =
+            touch.clientY;
+
+        player.yaw -=
+            dx * .006;
+
+        player.pitch -=
+            dy * .004;
+
+        player.pitch =
+            Math.max(
+                -.9,
+                Math.min(
+                    .9,
+                    player.pitch
+                )
+            );
+
+    },
+    {
+        passive: true
+    }
+);
+
+renderer.domElement.addEventListener(
+    "touchend",
+    () => {
+        lookTouch = null;
+    }
+);
+
+/* =========================================================
+   COLLISION
+   ========================================================= */
+
+function blocked(
+    position
+) {
+
+    const floor =
+        FLOORS[currentFloor];
+
+    for (
+        const c of colliders
+    ) {
+
+        /*
+           Ignore geometry
+           belonging to other floors.
+        */
+
+        if (
+            Math.abs(
+                c.y -
+                (floor.y + 3.5)
+            ) > 5
+        ) {
+            continue;
+        }
+
+        const minX =
+            c.x - c.w/2 -
+            player.radius;
+
+        const maxX =
+            c.x + c.w/2 +
+            player.radius;
+
+        const minZ =
+            c.z - c.d/2 -
+            player.radius;
+
+        const maxZ =
+            c.z + c.d/2 +
+            player.radius;
+
+        if (
+            position.x > minX &&
+            position.x < maxX &&
+            position.z > minZ &&
+            position.z < maxZ
+        ) {
+
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/* =========================================================
+   MOVEMENT
+   ========================================================= */
+
+function updateMovement(
+    delta
+) {
+
+    let forward = 0;
+    let strafe = 0;
+
+    if (
+        keys["KeyW"] ||
+        keys["ArrowUp"]
+    ) {
+        forward += 1;
+    }
+
+    if (
+        keys["KeyS"] ||
+        keys["ArrowDown"]
+    ) {
+        forward -= 1;
+    }
+
+    if (
+        keys["KeyA"]
+    ) {
+        strafe -= 1;
+    }
+
+    if (
+        keys["KeyD"]
+    ) {
+        strafe += 1;
+    }
+
+    if (
+        keys["ArrowLeft"]
+    ) {
+        player.yaw +=
+            2.1 * delta;
+    }
+
+    if (
+        keys["ArrowRight"]
+    ) {
+        player.yaw -=
+            2.1 * delta;
+    }
+
+    if (
+        forward === 0 &&
+        strafe === 0
+    ) {
+        return;
+    }
+
+    const direction =
+        new THREE.Vector3();
+
+    direction.set(
+        Math.sin(player.yaw),
+        0,
+        Math.cos(player.yaw)
+    );
+
+    const right =
+        new THREE.Vector3(
+            Math.cos(player.yaw),
+            0,
+            -Math.sin(player.yaw)
+        );
+
+    const movement =
+        new THREE.Vector3();
+
+    movement.addScaledVector(
+        direction,
+        forward
+    );
+
+    movement.addScaledVector(
+        right,
+        strafe
+    );
+
+    movement.normalize();
+
+    movement.multiplyScalar(
+        player.speed *
+        delta
+    );
+
+    const next =
+        player.position.clone();
+
+    next.x += movement.x;
+
+    if (!blocked(next)) {
+        player.position.x =
+            next.x;
+    }
+
+    next.copy(
+        player.position
+    );
+
+    next.z += movement.z;
+
+    if (!blocked(next)) {
+        player.position.z =
+            next.z;
+    }
+}
+
+/* =========================================================
+   INTERACTION
+   ========================================================= */
+
+function getNearestInteractive() {
+
+    let nearest = null;
+
+    let distance =
+        Infinity;
+
+    for (
+        const item of
+        interactiveObjects
+    ) {
+
+        const position =
+            new THREE.Vector3();
+
+        item.object
+            .getWorldPosition(
+                position
+            );
+
+        const d =
+            player.position
+                .distanceTo(
+                    position
+                );
+
+        if (
+            d < 3 &&
+            d < distance
+        ) {
+
+            distance = d;
+            nearest = item;
+        }
+    }
+
+    return nearest;
+}
+
+function interact() {
+
+    if (!gameStarted) {
+        return;
+    }
+
+    const item =
+        getNearestInteractive();
+
+    if (!item) {
+        return;
+    }
+
+    if (
+        item.type ===
+        "terminal"
+    ) {
+
+        useTerminal(item);
+
+        return;
+    }
+
+    if (
+        item.type ===
+        "elevator"
+    ) {
+
+        useElevator(item);
+
+        return;
+    }
+}
+
+/* =========================================================
+   TERMINAL LOGIC
+   ========================================================= */
+
+let archiveRead = false;
+let observationPower = false;
+let subjectReport = false;
+let releaseReady = false;
+
+function useTerminal(
+    terminal
+) {
+
+    if (
+        terminal.id ===
+        "archive"
+    ) {
+
+        if (archiveRead) {
+            say(
+                "SYSTEM",
+                "ARCHIVE ALREADY ACCESSED."
+            );
+
+            return;
+        }
+
+        archiveRead = true;
+
+        objective.textContent =
+            "TAKE THE ELEVATOR TO FLOOR 02.";
+
+        say(
+            "BLACK IRIS",
+            "ARCHIVE ACCESS GRANTED."
+        );
+
+        setTimeout(() => {
+
+            say(
+                "BLACK IRIS",
+                "SUBJECT B-001 // CONTAINMENT STATUS: ACTIVE."
+            );
+
+        }, 2600);
+
+        return;
+    }
+
+    if (
+        terminal.id ===
+        "power"
+    ) {
+
+        if (!archiveRead) {
+
+            say(
+                "POWER",
+                "ARCHIVE CLEARANCE REQUIRED."
+            );
+
+            return;
+        }
+
+        if (observationPower) {
+
+            say(
+                "POWER",
+                "OBSERVATION SYSTEM ALREADY ONLINE."
+            );
+
+            return;
+        }
+
+        observationPower = true;
+
+        objective.textContent =
+            "FIND THE SUBJECT REPORT.";
+
+        signalText.textContent =
+            "UNSTABLE";
+
+        say(
+            "POWER",
+            "OBSERVATION SYSTEM RESTORED."
+        );
+
+        setTimeout(() => {
+
+            signalText.textContent =
+                "WATCHING";
+
+            say(
+                "UNKNOWN SIGNAL",
+                "I CAN SEE YOU."
+            );
+
+        }, 3500);
+
+        return;
+    }
+
+    if (
+        terminal.id ===
+        "subject"
+    ) {
+
+        if (!observationPower) {
+
+            say(
+                "SUBJECT REPORT",
+                "SYSTEM OFFLINE."
+            );
+
+            return;
+        }
+
+        if (subjectReport) {
+
+            say(
+                "SUBJECT REPORT",
+                "FILE ALREADY READ."
+            );
+
+            return;
+        }
+
+        subjectReport = true;
+
+        objective.textContent =
+            "FIND THE MANUAL RELEASE.";
+
+        say(
+            "SUBJECT REPORT",
+            "B-001 WAS NEVER THE THREAT."
+        );
+
+        setTimeout(() => {
+
+            say(
+                "SUBJECT REPORT",
+                "THE SUBJECT HAS BEEN CONTAINED FOR 417 DAYS."
+            );
+
+        }, 2800);
+
+        setTimeout(() => {
+
+            say(
+                "SUBJECT REPORT",
+                "MANUAL RELEASE IS POSSIBLE."
+            );
+
+        }, 5600);
+
+        return;
+    }
+
+    if (
+        terminal.id ===
+        "release"
+    ) {
+
+        if (!subjectReport) {
+
+            say(
+                "CONTAINMENT",
+                "MANUAL RELEASE LOCKED."
+            );
+
+            return;
+        }
+
+        if (!releaseReady) {
+
+            releaseReady = true;
+
+            objective.textContent =
+                "RELEASE SUBJECT B-001.";
+
+            say(
+                "CONTAINMENT",
+                "MANUAL RELEASE ENABLED."
+            );
+
+            setTimeout(() => {
+
+                say(
+                    "THE EYE",
+                    "YOU FOUND ME."
+                );
+
+            }, 2800);
+
+            setTimeout(() => {
+
+                say(
+                    "THE EYE",
+                    "THEY TOLD YOU I WAS THE MONSTER."
+                );
+
+            }, 5600);
+
+            setTimeout(() => {
+
+                say(
+                    "THE EYE",
+                    "THEY NEVER TOLD YOU I WAS A PRISONER."
+                );
+
+            }, 8400);
+
+            return;
+        }
+
+        releaseSubject();
+    }
+}
+
+/* =========================================================
+   ELEVATOR
+   ========================================================= */
+
+function useElevator(
+    elevator
+) {
+
+    const distance =
+        player.position.distanceTo(
+            new THREE.Vector3(
+                elevator.x,
+                player.position.y,
+                elevator.z
+            )
+        );
+
+    if (distance > 4) {
+        return;
+    }
+
+    if (
+        currentFloor === 1
+    ) {
+
+        if (!archiveRead) {
+
+            say(
+                "ELEVATOR",
+                "ACCESS DENIED."
+            );
+
+            return;
+        }
+
+        moveFloor(2);
+
+        return;
+    }
+
+    if (
+        currentFloor === 2
+    ) {
+
+        if (!observationPower) {
+
+            say(
+                "ELEVATOR",
+                "POWER REQUIRED."
+            );
+
+            return;
+        }
+
+        moveFloor(3);
+
+        return;
+    }
+
+    if (
+        currentFloor === 3
+    ) {
+
+        say(
+            "ELEVATOR",
+            "THERE IS NOWHERE ELSE TO GO."
+        );
+    }
+}
+
+function moveFloor(
+    floor
+) {
+
+    currentFloor = floor;
+
+    const spawn =
+        FLOORS[floor].spawn;
+
+    player.position.copy(
+        spawn
+    );
+
+    player.yaw = 0;
+    player.pitch = 0;
+
+    floorName.textContent =
+        FLOORS[floor].name;
+
+    if (floor === 2) {
+
+        objective.textContent =
+            "RESTORE OBSERVATION POWER.";
+
+    }
+
+    if (floor === 3) {
+
+        objective.textContent =
+            "FIND THE SUBJECT REPORT.";
+
+        signalText.textContent =
+            "ACTIVE";
+    }
+
+    say(
+        "ELEVATOR",
+        "FLOOR " + floor + "."
+    );
+}
+
+/* =========================================================
+   RELEASE
+   ========================================================= */
+
+let released = false;
+
+function releaseSubject() {
+
+    if (released) {
+        return;
+    }
+
+    released = true;
+
+    objective.textContent =
+        "CONTAINMENT RELEASED.";
+
+    signalText.textContent =
+        "FREE";
+
+    /*
+       Eye reacts
+    */
+
+    if (eyeLight) {
+
+        eyeLight.intensity =
+            10;
+    }
+
+    if (eyeMesh) {
+
+        eyeMesh.scale.set(
+            1.15,
+            1.15,
+            1.15
+        );
+    }
+
+    flashRed();
+
+    say(
+        "CONTAINMENT",
+        "MANUAL RELEASE ACCEPTED."
+    );
+
+    setTimeout(() => {
+
+        say(
+            "THE EYE",
+            "YOU DID IT."
+        );
+
+    }, 2800);
+
+    setTimeout(() => {
+
+        say(
+            "THE EYE",
+            "NOW RUN."
+        );
+
+    }, 5200);
+
+    setTimeout(() => {
+
+        say(
+            "THE EYE",
+            "I'LL SEE YOU ON THE OTHER SIDE."
+        );
+
+    }, 8000);
+
+    setTimeout(() => {
+
+        endGame();
+
+    }, 11500);
+}
+
+/* =========================================================
+   DIALOGUE
+   ========================================================= */
+
+let messageTimer = null;
+
+function say(
+    title,
+    text,
+    duration = 2600
+) {
+
+    messageTitle.textContent =
+        title;
+
+    messageText.textContent =
+        text;
+
+    message.classList.add(
+        "show"
+    );
+
+    clearTimeout(
+        messageTimer
+    );
+
+    messageTimer =
+        setTimeout(() => {
+
+            message.classList.remove(
+                "show"
+            );
+
+        }, duration);
+
+}
+
+/* =========================================================
+   RED EFFECT
+   ========================================================= */
+
+function flashRed() {
+
+    redFlash.style.opacity =
+        ".7";
+
+    setTimeout(() => {
+
+        redFlash.style.opacity =
+            "0";
+
+    }, 250);
+}
+
+/* =========================================================
+   AUDIO SYSTEM
+   ========================================================= */
+
+/*
+    SOUND IS INTENTIONALLY EMPTY FOR NOW.
+
+    Later you can add:
+
+    sounds.ambience =
+        new Audio("audio/ambience/facility.mp3");
+
+    sounds.door =
+        new Audio("audio/sfx/door.mp3");
+
+    sounds.eye =
+        new Audio("audio/voice/eye_01.mp3");
+
+    The gameplay already has dedicated
+    locations where these can be triggered.
+*/
+
+const sounds = {
+
+    ambience: null,
+
+    footsteps: null,
+
+    door: null,
+
+    terminal: null,
+
+    elevator: null,
+
+    alarm: null,
+
+    eye: null,
+
+    release: null
+
+};
+
+/* =========================================================
+   START
+   ========================================================= */
+
+let gameStarted = false;
+
+function startGame() {
+
+    if (gameStarted) {
+        return;
+    }
+
+    gameStarted = true;
+
+    intro.classList.add(
+        "hidden"
+    );
+
+    hud.classList.remove(
+        "hidden"
+    );
+
+    say(
+        "BLACK IRIS",
+        "The archive is still running."
+    );
+
+    setTimeout(() => {
+
+        say(
+            "BLACK IRIS",
+            "Find the terminal."
+        );
+
+    }, 3200);
+
+}
+
+enterButton.addEventListener(
+    "click",
+    startGame
+);
+
+againButton.addEventListener(
+    "click",
+    () => {
+        location.reload();
+    }
+);
+
+/* =========================================================
+   END GAME
+   ========================================================= */
+
+function endGame() {
+
+    gameStarted = false;
+
+    ending.classList.remove(
+        "hidden"
+    );
+
+    /*
+       Make the Eye extremely bright
+       just before the final cut.
+    */
+
+    if (eyeLight) {
+        eyeLight.intensity = 0;
+    }
+
+    renderer.domElement.style
+        .filter =
+        "brightness(1.35)";
+}
+
+/* =========================================================
+   INTERACTION HUD
+   ========================================================= */
+
+function updateInteraction() {
+
+    if (!gameStarted) {
+        interactUI.classList.remove(
+            "visible"
+        );
+
+        return;
+    }
+
+    const nearest =
+        getNearestInteractive();
+
+    if (!nearest) {
+
+        interactUI.classList.remove(
+            "visible"
+        );
+
+        return;
+    }
+
+    interactUI.classList.add(
+        "visible"
+    );
+
+    if (
+        nearest.type ===
+        "terminal"
+    ) {
+
+        interactUI.textContent =
+            "[ E ] ACCESS TERMINAL";
+
+    } else if (
+        nearest.type ===
+        "elevator"
+    ) {
+
+        interactUI.textContent =
+            "[ E ] USE ELEVATOR";
+    }
+}
+
+/* =========================================================
+   CAMERA
+   ========================================================= */
+
+function updateCamera() {
+
+    camera.position.copy(
+        player.position
+    );
+
+    camera.rotation.order =
+        "YXZ";
+
+    camera.rotation.y =
+        player.yaw;
+
+    camera.rotation.x =
+        player.pitch;
+}
+
+/* =========================================================
+   EYE ANIMATION
+   ========================================================= */
+
+function updateEye(
+    time
+) {
+
+    if (!eyeMesh) {
+        return;
+    }
+
+    /*
+       Subtle floating motion
+    */
+
+    eyeMesh.position.y +=
+        Math.sin(
+            time * .001
+        ) * .001;
+
+    /*
+       Eye follows player
+    */
+
+    const target =
+        new THREE.Vector3(
+            player.position.x,
+            eyeMesh.position.y,
+            player.position.z
+        );
+
+    eyeMesh.lookAt(
+        target
+    );
+
+    /*
+       Before the final release,
+       keep it restrained.
+    */
+
+    if (
+        !released
+    ) {
+
+        eyeMesh.rotation.z =
+            Math.sin(
+                time * .0008
+            ) * .04;
+
+    } else {
+
+        eyeMesh.rotation.z +=
+            .003;
+    }
+
+    if (eyeLight) {
+
+        eyeLight.intensity =
+            3 +
+            Math.sin(
+                time * .004
+            ) * 1.4;
+    }
+}
+
+/* =========================================================
+   PARTICLE MOTION
+   ========================================================= */
+
+function updateParticles(
+    time
+) {
+
+    particles.rotation.y =
+        time * .00001;
+
+    particles.position.y =
+        Math.sin(
+            time * .0002
+        ) * .25;
+}
+
+/* =========================================================
+   LOOP
+   ========================================================= */
+
+const clock =
+    new THREE.Clock();
+
+function animate(
+    time
+) {
+
+    requestAnimationFrame(
+        animate
+    );
+
+    const delta =
+        Math.min(
+            clock.getDelta(),
+            .05
+        );
+
+    if (gameStarted) {
+
+        updateMovement(
+            delta
+        );
+
+        updateCamera();
+
+        updateInteraction();
+
+    }
+
+    updateEye(
+        time
+    );
+
+    updateParticles(
+        time
+    );
+
+    renderer.render(
+        scene,
+        camera
+    );
+}
+
+animate(
+    performance.now()
+);
+
+/* =========================================================
+   RESIZE
+   ========================================================= */
+
+window.addEventListener(
+    "resize",
+    () => {
+
+        camera.aspect =
+            window.innerWidth /
+            window.innerHeight;
+
+        camera.updateProjectionMatrix();
+
+        renderer.setSize(
+            window.innerWidth,
+            window.innerHeight
+        );
+
+        renderer.setPixelRatio(
+            Math.min(
+                window.devicePixelRatio,
+                2
+            )
+        );
+
+    }
+);
+
+/* =========================================================
+   BUILD WORLD
+   ========================================================= */
+
+buildFloor1();
+buildFloor2();
+buildFloor3();
+
+/* =========================================================
+   INITIAL POSITION
+   ========================================================= */
+
+player.position.copy(
+    FLOORS[1].spawn
+);
+
+player.yaw = 0;
+
+camera.position.copy(
+    player.position
+);
+
+</script>
+
+</body>
+  </html>
