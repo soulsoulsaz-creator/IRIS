@@ -1,162 +1,247 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
-<title>BLACK IRIS // FINAL ARCHIVE</title>
-<link rel="stylesheet" href="final-archive.css">
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    >
+    <meta name="theme-color" content="#050505">
+    <title>IRIS // FINAL ARCHIVE</title>
+    <link rel="stylesheet" href="final-archive.css">
 </head>
 
 <body>
+<div id="game">
 
-<div id="boot" class="screen active">
-  <div class="center">
-    <div class="classified">BLACK IRIS // CLASSIFIED</div>
-    <h1>FINAL ARCHIVE</h1>
-    <p>SUBJECT B-001</p>
-    <p class="muted">
-      You have reached the final layer of the investigation.
-    </p>
-    <p class="danger">THERE WILL BE NO SECOND CHANCE.</p>
-    <button id="startBtn">ENTER FINAL ARCHIVE</button>
-  </div>
-</div>
+    <!-- =========================
+         GLOBAL UI
+    ========================== -->
 
-<div id="pacman" class="screen">
-  <div class="gameShell">
-    <div class="hud">
-      <span>RECOVERY PROTOCOL</span>
-      <span id="levelText">MAP 1 / 5</span>
-      <span id="scoreText">000000</span>
-    </div>
+    <header id="topbar">
+        <div class="brand">BLACK IRIS // FINAL ARCHIVE</div>
+        <div id="stageCounter">ARCHIVE 01 / 09</div>
+    </header>
 
-    <canvas id="pacCanvas" width="720" height="720"></canvas>
+    <div id="objective"></div>
 
-    <div id="pacStatus">RECOVER ALL IRIS FRAGMENTS.</div>
+    <main id="screen">
 
-    <div class="mobileControls">
-      <button data-dir="up">▲</button>
-      <div>
-        <button data-dir="left">◀</button>
-        <button data-dir="down">▼</button>
-        <button data-dir="right">▶</button>
-      </div>
-    </div>
-  </div>
-</div>
+        <!-- =========================
+             INTRO
+        ========================== -->
 
-<div id="boss" class="screen">
-  <div class="center">
-    <div class="classified">TARGET ACQUIRED</div>
-    <h1>THE RED EYE</h1>
+        <section id="intro" class="screen active">
+            <div class="terminal">
+                <div class="eyebrow">CLASSIFIED // EYES ONLY</div>
+                <h1>FINAL ARCHIVE</h1>
+                <p>
+                    The previous archives are incomplete.
+                </p>
+                <p>
+                    Something remains inside.
+                </p>
+                <button id="startButton" class="primary">
+                    ENTER ARCHIVE
+                </button>
+            </div>
+        </section>
 
-    <canvas id="bossCanvas" width="700" height="450"></canvas>
+        <!-- =========================
+             PACMAN
+        ========================== -->
 
-    <div class="healthOuter">
-      <div id="bossHealth"></div>
-    </div>
+        <section id="pacman" class="screen">
+            <div class="gameTitle">
+                <span id="pacmanMapName">MAP 01</span>
+                <span id="pacmanScore">0 / 0</span>
+            </div>
 
-    <p id="bossStatus">DESTROY THE EYE.</p>
-    <button id="attackBtn">ATTACK</button>
-  </div>
-</div>
+            <div class="canvasWrap">
+                <canvas id="pacmanCanvas"></canvas>
+            </div>
 
-<div id="pressure" class="screen">
-  <div class="pressurePanel">
+            <div id="pacmanMessage" class="message"></div>
 
-    <div class="classified">BLACK IRIS // PRESSURE TEST</div>
+            <div class="mobileControls">
+                <button data-dir="up">▲</button>
+                <div>
+                    <button data-dir="left">◀</button>
+                    <button data-dir="down">▼</button>
+                    <button data-dir="right">▶</button>
+                </div>
+            </div>
+        </section>
 
-    <h1>DO NOT PRESS</h1>
+        <!-- =========================
+             BOSS
+        ========================== -->
 
-    <div id="pressureTimer">60</div>
+        <section id="boss" class="screen">
+            <div class="terminal center">
+                <div class="eyebrow">ENTITY DETECTED</div>
+                <h2>THE RED EYE</h2>
 
-    <div id="pressureRule">
-      PREPARE YOURSELF.
-    </div>
+                <div id="bossEye" class="bigEye">
+                    <div class="pupil"></div>
+                </div>
 
-    <div id="pressureObject"></div>
+                <div class="health">
+                    <div class="healthLabel">
+                        <span>INTEGRITY</span>
+                        <span id="bossHpText">100%</span>
+                    </div>
+                    <div class="healthBar">
+                        <div id="bossHp"></div>
+                    </div>
+                </div>
 
-    <button id="pressureButton">PRESS</button>
+                <p id="bossText">
+                    It is looking at you.
+                </p>
 
-    <div id="pressureInfo">
-      The rules will change.<br>
-      Read carefully.
-    </div>
+                <button id="attackButton" class="danger">
+                    ATTACK
+                </button>
+            </div>
+        </section>
 
-  </div>
-</div>
+        <!-- =========================
+             PRESSURE
+        ========================== -->
 
-<div id="grid" class="screen">
-  <div class="center">
+        <section id="pressure" class="screen">
+            <div class="terminal center">
+                <div class="eyebrow">BEHAVIOURAL TEST</div>
+                <h2>PRESSURE TEST</h2>
 
-    <div class="classified">SECURITY SYSTEM</div>
-    <h1>SECURITY GRID</h1>
+                <div id="pressureTimer" class="timer">30</div>
 
-    <p id="gridStatus">
-      FIND THE SAFE ROUTE.
-    </p>
+                <div id="pressureRule" class="rule">
+                    INITIALIZING...
+                </div>
 
-    <div id="gridBoard"></div>
+                <button id="pressureButton" class="hugeButton">
+                    PRESS
+                </button>
 
-  </div>
-</div>
+                <div id="pressureFeedback" class="message"></div>
 
-<div id="memory" class="screen">
-  <div class="center">
+                <div class="progress">
+                    <div id="pressureProgress"></div>
+                </div>
 
-    <div class="classified">MEMORY PROTOCOL</div>
-    <h1>10 SECONDS</h1>
+                <p class="hint">
+                    The instruction is not necessarily the truth.
+                </p>
+            </div>
+        </section>
 
-    <p id="memoryStatus">
-      MEMORIZE THE ROOM.
-    </p>
+        <!-- =========================
+             SECURITY GRID
+        ========================== -->
 
-    <div id="memoryRoom"></div>
+        <section id="security" class="screen">
+            <div class="terminal center">
+                <div class="eyebrow">SECURITY PROTOCOL</div>
+                <h2>TRACE THE SIGNAL</h2>
 
-    <div id="memoryAnswers" class="hidden">
-      <h2>WHAT DISAPPEARED?</h2>
+                <p id="securityHint">
+                    Find the path through the grid.
+                </p>
 
-      <div class="answerGrid">
-        <button data-answer="eye">👁 EYE</button>
-        <button data-answer="key">🔑 KEY</button>
-        <button data-answer="clock">🕐 CLOCK</button>
-        <button data-answer="photo">📷 PHOTO</button>
-      </div>
-    </div>
+                <div id="securityGrid"></div>
 
-  </div>
-</div>
+                <div id="securityFeedback" class="message"></div>
+            </div>
+        </section>
 
-<div id="eye" class="screen">
-  <div class="center eyeScreen">
+        <!-- =========================
+             MEMORY
+        ========================== -->
 
-    <div class="classified">FINAL TEST</div>
-    <h1>THE EYE</h1>
+        <section id="memory" class="screen">
+            <div class="terminal center">
+                <div class="eyebrow">MEMORY TEST</div>
+                <h2>REMEMBER</h2>
 
-    <p id="eyeStatus">ONE OF THEM IS WATCHING.</p>
+                <div id="memoryTimer" class="timer">8</div>
 
-    <div id="eyeField"></div>
+                <div id="memoryObjects" class="memoryObjects"></div>
 
-  </div>
-</div>
+                <div id="memoryQuestion" class="hidden">
+                    <p>Something disappeared.</p>
+                    <h3>WHAT WAS IT?</h3>
 
-<div id="complete" class="screen">
-  <div class="center">
+                    <div id="memoryAnswers" class="answerGrid"></div>
+                </div>
 
-    <div class="classified">ARCHIVE DECRYPTED</div>
+                <div id="memoryFeedback" class="message"></div>
+            </div>
+        </section>
 
-    <h1 class="glitch">YOU FOUND ME.</h1>
+        <!-- =========================
+             EYE HUNT
+        ========================== -->
 
-    <p class="finalMessage">
-      THE SYSTEM IS NO LONGER WATCHING.<br><br>
-      THE SYSTEM IS WAITING.
-    </p>
+        <section id="eyeHunt" class="screen">
+            <div class="terminal center">
+                <div class="eyebrow">SIGNAL LOCATED</div>
+                <h2>FIND THE EYE</h2>
 
-    <button id="archiveBtn">
-      ENTER THE FINAL ARCHIVE
-    </button>
+                <p id="eyeHint">
+                    One of them is watching you.
+                </p>
 
-  </div>
+                <div id="eyeField"></div>
+
+                <div id="eyeFeedback" class="message"></div>
+            </div>
+        </section>
+
+        <!-- =========================
+             FINAL
+        ========================== -->
+
+        <section id="final" class="screen">
+            <div class="terminal center finalTerminal">
+                <div class="glitchEye">◉</div>
+
+                <div class="eyebrow">ARCHIVE COMPLETE</div>
+
+                <h1 id="finalTitle">
+                    YOU FOUND ME.
+                </h1>
+
+                <p id="finalText">
+                    Or perhaps...
+                </p>
+
+                <button id="enterFinalButton" class="primary">
+                    CONTINUE
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================
+             ERROR
+        ========================== -->
+
+        <section id="errorScreen" class="screen">
+            <div class="terminal center">
+                <div class="eyebrow">SYSTEM FAILURE</div>
+                <h2>ARCHIVE CORRUPTED</h2>
+                <p id="errorText"></p>
+                <button id="restartButton" class="primary">
+                    RESTART
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="flash"></div>
+
 </div>
 
 <script src="final-archive.js"></script>
