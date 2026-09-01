@@ -1,3377 +1,1267 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport"
-      content="width=device-width,initial-scale=1.0,user-scalable=no">
-
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>BLACK IRIS // FINAL ARCHIVE</title>
-
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
+  :root{
+    --cy: #4be3ff;
+    --cy-dim: rgba(75,227,255,0.55);
+    --red: #ff3b4e;
+    --purple: #8a5cff;
+    --glass: rgba(8,14,20,0.55);
+    --glass-border: rgba(255,255,255,0.14);
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; user-select:none; -webkit-user-select:none; }
+  html,body{ margin:0; padding:0; width:100%; height:100%; background:#000; overflow:hidden;
+    font-family: 'Consolas','Courier New',monospace; color:#e6f4f8; }
+  #gameCanvas{ position:fixed; inset:0; display:block; width:100%; height:100%; outline:none; }
 
-html,
-body {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #020308;
-    color: white;
-    font-family:
-        Arial,
-        Helvetica,
-        sans-serif;
-}
-
-body {
-    touch-action: none;
-}
-
-#game {
-    position: fixed;
-    inset: 0;
-}
-
-canvas {
-    display: block;
-}
-
-.hidden {
-    display: none !important;
-}
-
-/* =========================================================
-   INTRO
-   ========================================================= */
-
-#intro {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
+  /* ---------- INTRO ---------- */
+  #introScreen{
+    position:fixed; inset:0; z-index:50;
     background:
-        radial-gradient(
-            circle at center,
-            rgba(18,24,40,.25),
-            rgba(0,0,0,.98) 75%
-        );
-}
-
-.introBox {
-    width: min(760px, 90vw);
-    padding: 42px;
-    text-align: center;
-
-    background:
-        linear-gradient(
-            180deg,
-            rgba(15,18,27,.92),
-            rgba(3,4,8,.96)
-        );
-
-    border:
-        1px solid rgba(255,255,255,.14);
-
-    box-shadow:
-        0 0 100px rgba(0,0,0,.9),
-        inset 0 0 60px rgba(255,255,255,.02);
-}
-
-.classified {
-    font-size: 10px;
-    letter-spacing: 6px;
-    color: #687080;
-    margin-bottom: 24px;
-}
-
-.introBox h1 {
-    font-size: clamp(38px,8vw,86px);
-    letter-spacing: 10px;
-    margin-bottom: 18px;
-}
-
-.introBox p {
-    color: #8b929e;
-    line-height: 1.8;
-    margin: 8px 0;
-}
-
-.red {
-    color: #ff3344 !important;
-}
-
-#enter {
-    margin-top: 30px;
-    padding: 15px 34px;
-
-    color: white;
-    background: rgba(255,255,255,.035);
-
-    border:
-        1px solid rgba(255,255,255,.25);
-
-    cursor: pointer;
-
-    letter-spacing: 4px;
-    font-weight: bold;
-
-    transition:
-        background .2s,
-        border .2s,
-        transform .2s;
-}
-
-#enter:hover {
-    background: rgba(255,255,255,.1);
-    border-color: white;
-}
-
-#enter:active {
-    transform: scale(.97);
-}
-
-/* =========================================================
-   HUD
-   ========================================================= */
-
-#hud {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    pointer-events: none;
-}
-
-#topLeft {
-    position: absolute;
-    top: 20px;
-    left: 22px;
-
-    font-size: 10px;
-    line-height: 1.8;
-    letter-spacing: 3px;
-
-    color: rgba(255,255,255,.58);
-
-    text-shadow:
-        0 2px 12px #000;
-}
-
-#floorName {
-    color: white;
-}
-
-#objective {
-    position: absolute;
-    left: 50%;
-    bottom: 26px;
-
-    transform: translateX(-50%);
-
-    width: max-content;
-    max-width: 88vw;
-
-    padding: 10px 18px;
-
-    background: rgba(0,0,0,.65);
-
-    border:
-        1px solid rgba(255,255,255,.12);
-
-    color: #c4cad4;
-
-    font-size: 10px;
-    letter-spacing: 2px;
-
-    text-align: center;
-
-    backdrop-filter: blur(8px);
-}
-
-#interact {
-    position: absolute;
-    left: 50%;
-    bottom: 82px;
-
-    transform: translateX(-50%);
-
-    padding: 12px 20px;
-
-    background: rgba(0,0,0,.8);
-
-    border:
-        1px solid rgba(255,255,255,.25);
-
-    color: white;
-
-    font-size: 11px;
-    letter-spacing: 2px;
-
-    opacity: 0;
-    transition: opacity .2s;
-}
-
-#interact.visible {
-    opacity: 1;
-}
-
-/* =========================================================
-   CROSSHAIR
-   ========================================================= */
-
-#crosshair {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-
-    width: 14px;
-    height: 14px;
-
-    transform:
-        translate(-50%,-50%);
-}
-
-#crosshair::before,
-#crosshair::after {
-    content: "";
-
-    position: absolute;
-
-    background:
-        rgba(255,255,255,.72);
-}
-
-#crosshair::before {
-    width: 14px;
-    height: 1px;
-
-    top: 6px;
-    left: 0;
-}
-
-#crosshair::after {
-    width: 1px;
-    height: 14px;
-
-    left: 6px;
-    top: 0;
-}
-
-/* =========================================================
-   MESSAGE
-   ========================================================= */
-
-#message {
-    position: fixed;
-    left: 50%;
-    top: 50%;
-
-    width: min(760px, 88vw);
-
-    transform:
-        translate(-50%,-50%);
-
-    z-index: 50;
-
-    text-align: center;
-
-    pointer-events: none;
-
-    opacity: 0;
-
-    transition:
-        opacity .35s;
-}
-
-#message.show {
-    opacity: 1;
-}
-
-.messageTitle {
-    font-size: 10px;
-    letter-spacing: 5px;
-
-    color: #747c88;
-
-    margin-bottom: 14px;
-}
-
-.messageText {
-    font-size: clamp(19px,3.6vw,34px);
-
-    line-height: 1.5;
-
-    color: white;
-
-    text-shadow:
-        0 3px 25px black,
-        0 0 35px rgba(255,255,255,.08);
-}
-
-/* =========================================================
-   SCREEN EFFECTS
-   ========================================================= */
-
-#vignette {
-    position: fixed;
-    inset: 0;
-
-    z-index: 10;
-
-    pointer-events: none;
-
-    background:
-        radial-gradient(
-            ellipse at center,
-            transparent 30%,
-            rgba(0,0,0,.28) 65%,
-            rgba(0,0,0,.88) 100%
-        );
-}
-
-#scanlines {
-    position: fixed;
-    inset: 0;
-
-    z-index: 11;
-
-    pointer-events: none;
-
-    opacity: .055;
-
-    background:
-        repeating-linear-gradient(
-            0deg,
-            transparent 0px,
-            transparent 3px,
-            rgba(255,255,255,.25) 4px
-        );
-}
-
-#redFlash {
-    position: fixed;
-    inset: 0;
-
-    z-index: 60;
-
-    pointer-events: none;
-
-    background: rgba(255,0,25,.35);
-
-    opacity: 0;
-}
-
-/* =========================================================
-   ENDING
-   ========================================================= */
-
-#ending {
-    position: fixed;
-    inset: 0;
-
-    z-index: 200;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    background:
-        radial-gradient(
-            circle,
-            rgba(80,0,0,.18),
-            #000 72%
-        );
-}
-
-.endingBox {
-    width: min(800px,90vw);
-
-    text-align: center;
-
-    padding: 40px;
-}
-
-.endingBox h1 {
-    font-size: clamp(36px,8vw,82px);
-
-    letter-spacing: 8px;
-
-    margin-bottom: 28px;
-}
-
-.endingText {
-    color: #aeb4bf;
-    line-height: 2;
-    font-size: 17px;
-}
-
-#again {
-    margin-top: 30px;
-
-    padding: 14px 28px;
-
-    color: white;
-    background: transparent;
-
-    border:
-        1px solid rgba(255,255,255,.25);
-
-    letter-spacing: 3px;
-
-    cursor: pointer;
-}
-
-/* =========================================================
-   MOBILE
-   ========================================================= */
-
-#mobileControls {
-    position: fixed;
-    inset: 0;
-
-    z-index: 30;
-
-    pointer-events: none;
-
-    display: none;
-}
-
-.mobileButton {
-    pointer-events: auto;
-
-    position: absolute;
-
-    width: 56px;
-    height: 56px;
-
-    border-radius: 50%;
-
-    color: white;
-
-    background:
-        rgba(0,0,0,.42);
-
-    border:
-        1px solid rgba(255,255,255,.2);
-
-    backdrop-filter: blur(5px);
-
-    font-size: 18px;
-}
-
-#up {
-    left: 76px;
-    bottom: 122px;
-}
-
-#down {
-    left: 76px;
-    bottom: 12px;
-}
-
-#left {
-    left: 12px;
-    bottom: 67px;
-}
-
-#right {
-    left: 140px;
-    bottom: 67px;
-}
-
-#mobileInteract {
-    right: 24px;
-    bottom: 72px;
-
-    width: 74px;
-    height: 74px;
-}
-
-@media(max-width:800px) {
-
-    #mobileControls {
-        display: block;
-    }
-
-    #topLeft {
-        top: 10px;
-        left: 12px;
-        font-size: 8px;
-    }
-
-    #objective {
-        bottom: 12px;
-        font-size: 8px;
-    }
-
-    #interact {
-        bottom: 100px;
-        font-size: 9px;
-    }
-
-    #crosshair {
-        display: none;
-    }
-}
+      radial-gradient(ellipse at 50% 20%, rgba(75,227,255,0.08), transparent 60%),
+      linear-gradient(180deg,#040608 0%,#050a10 60%,#02040a 100%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:24px;
+  }
+  #introScreen .kicker{ letter-spacing:0.5em; font-size:11px; color:var(--cy-dim); margin-bottom:18px; }
+  #introScreen h1{
+    font-size:clamp(32px,8vw,64px); letter-spacing:0.18em; margin:0; font-weight:400;
+    color:#f2fbff; text-shadow:0 0 22px rgba(75,227,255,0.35);
+  }
+  #introScreen h2{
+    font-size:clamp(13px,3vw,18px); letter-spacing:0.5em; margin:10px 0 34px 0; font-weight:400; color:var(--cy);
+  }
+  #introScreen .warn{
+    max-width:520px; font-size:12.5px; line-height:1.9; letter-spacing:0.04em; color:#9fb3bd; margin-bottom:36px;
+  }
+  #introScreen .warn b{ color:#ffb0b8; }
+  #enterBtn{
+    pointer-events:auto; cursor:pointer; font-family:inherit; letter-spacing:0.3em; font-size:13px;
+    padding:16px 46px; background:rgba(75,227,255,0.06); color:#eafcff;
+    border:1px solid var(--cy-dim); border-radius:2px; transition:all .25s ease;
+  }
+  #enterBtn:hover{ background:rgba(75,227,255,0.16); box-shadow:0 0 26px rgba(75,227,255,0.25); }
+  #introFoot{ position:absolute; bottom:22px; font-size:10px; letter-spacing:0.25em; color:#4a5a62; }
+
+  /* ---------- HUD ---------- */
+  #hud{ position:fixed; inset:0; z-index:20; pointer-events:none; display:none; }
+  #hudTop{
+    position:absolute; top:18px; left:18px; padding:10px 16px;
+    background:var(--glass); border:1px solid var(--glass-border); border-radius:3px;
+    font-size:11px; letter-spacing:0.15em; line-height:1.9; backdrop-filter: blur(3px);
+  }
+  #hudTop .brand{ color:var(--cy); letter-spacing:0.25em; }
+  #hudTop .row span:first-child{ color:#7d95a0; margin-right:8px; }
+  #hudTop .row span.val{ color:#eafcff; }
+  #hudTop .row span.val.signal-unstable{ color:var(--red); }
+
+  #objectiveBar{
+    position:absolute; left:50%; bottom:34px; transform:translateX(-50%);
+    padding:9px 22px; background:var(--glass); border:1px solid var(--glass-border); border-radius:3px;
+    font-size:11px; letter-spacing:0.18em; white-space:nowrap; max-width:88vw; overflow:hidden;
+    text-overflow:ellipsis; text-align:center;
+  }
+  #objectiveBar .lbl{ color:#6f8791; margin-right:10px; }
+  #objectiveBar .txt{ color:#eafcff; }
+
+  #promptBar{
+    position:absolute; left:50%; bottom:78px; transform:translateX(-50%) translateY(6px);
+    padding:8px 20px; background:rgba(75,227,255,0.10); border:1px solid var(--cy-dim); border-radius:3px;
+    font-size:11.5px; letter-spacing:0.2em; color:#eafcff; opacity:0; transition:opacity .15s ease, transform .15s ease;
+  }
+  #promptBar.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  #promptBar b{ color:var(--cy); }
+
+  #crosshair{
+    position:absolute; top:50%; left:50%; width:6px; height:6px; margin:-3px 0 0 -3px;
+    border-radius:50%; border:1px solid rgba(255,255,255,0.55);
+  }
+
+  #msgBox{
+    position:absolute; left:50%; top:26%; transform:translate(-50%,-10px); text-align:center;
+    max-width:640px; padding:0 20px; opacity:0; transition:opacity .35s ease, transform .35s ease; pointer-events:none;
+  }
+  #msgBox.show{ opacity:1; transform:translate(-50%,0); }
+  #msgBox .line{
+    font-size:clamp(13px,2.6vw,17px); letter-spacing:0.12em; line-height:1.7; color:#f2fbff;
+    text-shadow:0 0 18px rgba(0,0,0,0.9), 0 0 30px rgba(75,227,255,0.18);
+  }
+  #msgBox .line.eye{ color:#ffd9dd; text-shadow:0 0 18px rgba(255,59,78,0.55); }
+
+  #fade{ position:fixed; inset:0; background:#000; opacity:0; pointer-events:none; z-index:60; transition:opacity .6s ease; }
+  #fade.on{ opacity:1; }
+
+  /* ---------- MOBILE CONTROLS ---------- */
+  #mobileControls{ position:fixed; inset:0; z-index:30; display:none; pointer-events:none; }
+  #joystickZone{
+    position:absolute; left:26px; bottom:26px; width:132px; height:132px; pointer-events:auto;
+  }
+  #joystickBase{
+    position:absolute; inset:0; border-radius:50%;
+    background:rgba(10,16,22,0.35); border:1px solid rgba(255,255,255,0.16);
+    box-shadow:inset 0 0 18px rgba(75,227,255,0.08);
+  }
+  #joystickKnob{
+    position:absolute; width:54px; height:54px; left:50%; top:50%; margin:-27px 0 0 -27px;
+    border-radius:50%; background:rgba(75,227,255,0.14); border:1px solid rgba(75,227,255,0.55);
+    box-shadow:0 0 14px rgba(75,227,255,0.25); transition:background .1s ease;
+  }
+  #lookZone{ position:absolute; right:0; top:0; bottom:0; width:60%; pointer-events:auto; }
+  #eBtnZone{
+    position:absolute; right:30px; bottom:34px; width:76px; height:76px; border-radius:50%; pointer-events:auto;
+    background:rgba(10,16,22,0.4); border:1px solid rgba(255,255,255,0.2);
+    display:flex; align-items:center; justify-content:center; font-size:15px; letter-spacing:0.1em; color:#dff5fa;
+    opacity:0.45; transition:opacity .15s ease, background .15s ease;
+  }
+  #eBtnZone.active{ opacity:1; background:rgba(75,227,255,0.18); box-shadow:0 0 16px rgba(75,227,255,0.3); }
+
+  /* ---------- ENDING ---------- */
+  #endingScreen{
+    position:fixed; inset:0; z-index:55; display:none; align-items:center; justify-content:center;
+    flex-direction:column; text-align:center; padding:24px;
+    background: radial-gradient(ellipse at 50% 40%, rgba(255,59,78,0.10), transparent 60%),
+      linear-gradient(180deg,#020202,#050303 60%,#000);
+  }
+  #endingScreen h1{ font-size:clamp(40px,10vw,84px); letter-spacing:0.3em; font-weight:300; color:#fff;
+    text-shadow:0 0 40px rgba(255,59,78,0.4); margin:0 0 26px 0; }
+  #endingScreen p{ font-size:13px; letter-spacing:0.15em; line-height:2.1; max-width:520px; color:#d9c9cb; margin:0; }
+  #endingScreen .status{ margin-top:26px; font-size:12px; letter-spacing:0.3em; color:var(--cy); }
+  #restartBtn{
+    margin-top:40px; pointer-events:auto; cursor:pointer; font-family:inherit; letter-spacing:0.3em; font-size:12px;
+    padding:14px 36px; background:rgba(255,59,78,0.06); color:#ffe9ec; border:1px solid rgba(255,59,78,0.5);
+    border-radius:2px; transition:all .25s ease;
+  }
+  #restartBtn:hover{ background:rgba(255,59,78,0.16); }
+
+  #loadingNote{ position:fixed; bottom:16px; left:50%; transform:translateX(-50%); font-size:10px; letter-spacing:0.2em; color:#3d4b52; z-index:51; }
 </style>
 </head>
-
 <body>
 
-<div id="game"></div>
+<canvas id="gameCanvas"></canvas>
 
-<div id="vignette"></div>
-<div id="scanlines"></div>
-<div id="redFlash"></div>
-
-<!-- =====================================================
-     INTRO
-     ===================================================== -->
-
-<div id="intro">
-
-    <div class="introBox">
-
-        <div class="classified">
-            BLACK IRIS // FINAL ARCHIVE
-        </div>
-
-        <h1>IRIS</h1>
-
-        <p>
-            FINAL CONTAINMENT RECORD
-        </p>
-
-        <p class="red">
-            ACCESSING THIS ARCHIVE IS NOT AUTHORIZED.
-        </p>
-
-        <p>
-            Whatever happens inside...
-            do not trust the system.
-        </p>
-
-        <button id="enter">
-            ENTER ARCHIVE
-        </button>
-
-    </div>
-
+<div id="introScreen">
+  <div class="kicker">BLACK IRIS INTERNAL SYSTEMS</div>
+  <h1>BLACK IRIS</h1>
+  <h2>FINAL ARCHIVE</h2>
+  <div class="warn">
+    FINAL CONTAINMENT RECORD<br/><br/>
+    ACCESSING THIS ARCHIVE IS NOT AUTHORIZED.<br/><br/>
+    Whatever happens inside... <b>do not trust the system.</b>
+  </div>
+  <button id="enterBtn">ENTER ARCHIVE</button>
+  <div id="introFoot">DESKTOP: WASD + MOUSE + E &nbsp;·&nbsp; MOBILE: JOYSTICK + DRAG + E</div>
 </div>
 
-<!-- =====================================================
-     HUD
-     ===================================================== -->
-
-<div id="hud" class="hidden">
-
-    <div id="topLeft">
-
-        <div>
-            BLACK IRIS // INTERNAL
-        </div>
-
-        <div>
-            FLOOR:
-            <span id="floorName">
-                ARCHIVE
-            </span>
-        </div>
-
-        <div>
-            SIGNAL:
-            <span id="signal">
-                STABLE
-            </span>
-        </div>
-
-    </div>
-
-    <div id="crosshair"></div>
-
-    <div id="objective">
-        FIND THE ARCHIVE TERMINAL.
-    </div>
-
-    <div id="interact">
-        [ E ] INTERACT
-    </div>
-
+<div id="hud">
+  <div id="hudTop">
+    <div class="brand">BLACK IRIS // INTERNAL</div>
+    <div class="row"><span>FLOOR:</span><span class="val" id="hudFloor">ARCHIVE</span></div>
+    <div class="row"><span>SIGNAL:</span><span class="val" id="hudSignal">STABLE</span></div>
+  </div>
+  <div id="crosshair"></div>
+  <div id="promptBar"></div>
+  <div id="objectiveBar"><span class="lbl">OBJECTIVE</span><span class="txt" id="objectiveText">FIND THE ARCHIVE TERMINAL</span></div>
+  <div id="msgBox"></div>
 </div>
-
-<!-- =====================================================
-     MESSAGE
-     ===================================================== -->
-
-<div id="message">
-
-    <div class="messageTitle"
-         id="messageTitle">
-    </div>
-
-    <div class="messageText"
-         id="messageText">
-    </div>
-
-</div>
-
-<!-- =====================================================
-     MOBILE
-     ===================================================== -->
 
 <div id="mobileControls">
-
-    <button
-        class="mobileButton"
-        id="up">
-        ▲
-    </button>
-
-    <button
-        class="mobileButton"
-        id="down">
-        ▼
-    </button>
-
-    <button
-        class="mobileButton"
-        id="left">
-        ◀
-    </button>
-
-    <button
-        class="mobileButton"
-        id="right">
-        ▶
-    </button>
-
-    <button
-        class="mobileButton"
-        id="mobileInteract">
-        E
-    </button>
-
+  <div id="joystickZone">
+    <div id="joystickBase"></div>
+    <div id="joystickKnob"></div>
+  </div>
+  <div id="lookZone"></div>
+  <div id="eBtnZone">E</div>
 </div>
 
-<!-- =====================================================
-     ENDING
-     ===================================================== -->
+<div id="fade"></div>
 
-<div id="ending"
-     class="hidden">
-
-    <div class="endingBox">
-
-        <div class="classified">
-            BLACK IRIS // CONTAINMENT STATUS
-        </div>
-
-        <h1>
-            IRIS
-        </h1>
-
-        <div class="endingText">
-
-            You found me.
-
-            <br><br>
-
-            You were never supposed
-            to find the prisoner.
-
-            <br><br>
-
-            But you did.
-
-            <br><br>
-
-            <span class="red">
-                SUBJECT B-001: FREE
-            </span>
-
-            <br><br>
-
-            Thank you.
-
-        </div>
-
-        <button id="again">
-            EXPERIENCE AGAIN
-        </button>
-
-    </div>
-
+<div id="endingScreen">
+  <h1 id="endingTitle">IRIS</h1>
+  <p>
+    YOU FOUND ME.<br/>
+    YOU WERE NEVER SUPPOSED TO FIND THE PRISONER.<br/>
+    BUT YOU DID.
+  </p>
+  <div class="status">SUBJECT B-001: FREE</div>
+  <p style="margin-top:18px;">THANK YOU.</p>
+  <button id="restartBtn">EXPERIENCE AGAIN</button>
 </div>
 
-<script type="module">
+<div id="loadingNote"></div>
 
-/*
-===========================================================
-BLACK IRIS // FINAL ARCHIVE
-3D VERSION
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
 
-Three floors
-Interactive facility
-Elevator
-Lighting
-Fog
-Particles
-Eye entity
-Containment sequence
-Mobile controls
-Audio hooks prepared for later
-
-No sound files are required yet.
-===========================================================
-*/
-
-import * as THREE from
-"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
-
-/* =========================================================
-   DOM
-   ========================================================= */
-
-const game =
-    document.getElementById("game");
-
-const intro =
-    document.getElementById("intro");
-
-const hud =
-    document.getElementById("hud");
-
-const ending =
-    document.getElementById("ending");
-
-const enterButton =
-    document.getElementById("enter");
-
-const againButton =
-    document.getElementById("again");
-
-const objective =
-    document.getElementById("objective");
-
-const interactUI =
-    document.getElementById("interact");
-
-const floorName =
-    document.getElementById("floorName");
-
-const signalText =
-    document.getElementById("signal");
-
-const message =
-    document.getElementById("message");
-
-const messageTitle =
-    document.getElementById("messageTitle");
-
-const messageText =
-    document.getElementById("messageText");
-
-const redFlash =
-    document.getElementById("redFlash");
-
-/* =========================================================
-   RENDERER
-   ========================================================= */
-
-const renderer =
-    new THREE.WebGLRenderer({
-        antialias: true,
-        powerPreference: "high-performance"
-    });
-
-renderer.setPixelRatio(
-    Math.min(
-        window.devicePixelRatio,
-        2
-    )
-);
-
-renderer.setSize(
-    window.innerWidth,
-    window.innerHeight
-);
-
-renderer.shadowMap.enabled = true;
-
-renderer.shadowMap.type =
-    THREE.PCFSoftShadowMap;
-
-renderer.outputColorSpace =
-    THREE.SRGBColorSpace;
-
-renderer.toneMapping =
-    THREE.ACESFilmicToneMapping;
-
-renderer.toneMappingExposure =
-    1.05;
-
-game.appendChild(renderer.domElement);
-
-/* =========================================================
-   SCENE
-   ========================================================= */
-
-const scene =
-    new THREE.Scene();
-
-scene.background =
-    new THREE.Color(0x020308);
-
-scene.fog =
-    new THREE.FogExp2(
-        0x05070c,
-        .018
-    );
-
-/* =========================================================
-   CAMERA
-   ========================================================= */
-
-const camera =
-    new THREE.PerspectiveCamera(
-        72,
-        window.innerWidth /
-        window.innerHeight,
-        .05,
-        150
-    );
-
-camera.position.set(
-    0,
-    1.7,
-    0
-);
-
-/* =========================================================
-   LIGHTING
-   ========================================================= */
-
-const ambient =
-    new THREE.HemisphereLight(
-        0x6f86a8,
-        0x030308,
-        .65
-    );
-
-scene.add(ambient);
-
-const moonLight =
-    new THREE.DirectionalLight(
-        0x9eb9ff,
-        .35
-    );
-
-moonLight.position.set(
-    -20,
-    20,
-    -15
-);
-
-moonLight.castShadow = true;
-
-scene.add(moonLight);
-
-/* =========================================================
-   MATERIALS
-   ========================================================= */
-
-const materials = {
-
-    wall:
-        new THREE.MeshStandardMaterial({
-            color: 0x171b25,
-            roughness: .78,
-            metalness: .2
-        }),
-
-    wallDark:
-        new THREE.MeshStandardMaterial({
-            color: 0x0d1017,
-            roughness: .85,
-            metalness: .1
-        }),
-
-    floor:
-        new THREE.MeshStandardMaterial({
-            color: 0x11151c,
-            roughness: .62,
-            metalness: .42
-        }),
-
-    ceiling:
-        new THREE.MeshStandardMaterial({
-            color: 0x080a0e,
-            roughness: 1
-        }),
-
-    glass:
-        new THREE.MeshPhysicalMaterial({
-            color: 0x26394d,
-            transparent: true,
-            opacity: .22,
-            roughness: .08,
-            metalness: .2
-        }),
-
-    terminal:
-        new THREE.MeshStandardMaterial({
-            color: 0x18242d,
-            roughness: .45,
-            metalness: .55,
-            emissive: 0x07151d,
-            emissiveIntensity: .6
-        }),
-
-    cyan:
-        new THREE.MeshStandardMaterial({
-            color: 0x57eaff,
-            emissive: 0x1ad8ff,
-            emissiveIntensity: 3
-        }),
-
-    red:
-        new THREE.MeshStandardMaterial({
-            color: 0xff2638,
-            emissive: 0xff0015,
-            emissiveIntensity: 4
-        }),
-
-    white:
-        new THREE.MeshStandardMaterial({
-            color: 0xf0f5ff,
-            emissive: 0xaab8ff,
-            emissiveIntensity: 1.2
-        }),
-
-    black:
-        new THREE.MeshStandardMaterial({
-            color: 0x020204,
-            roughness: 1
-        })
-
+/* =========================================================================
+   AUDIO ARCHITECTURE (placeholders only — safe with zero audio files)
+   Future files:
+     audio/ambience/*.mp3
+     audio/sfx/*.mp3
+     audio/voice/*.mp3
+========================================================================= */
+const AudioSystem = {
+  channels: {},
+  register(name, path, opts){
+    opts = opts || {};
+    try{
+      const a = new Audio(path);
+      a.loop = !!opts.loop;
+      a.volume = opts.volume !== undefined ? opts.volume : 0.6;
+      a.addEventListener('error', ()=>{ /* silently ignore missing file */ }, {once:true});
+      this.channels[name] = a;
+    }catch(e){ /* ignore */ }
+  },
+  play(name){
+    const a = this.channels[name];
+    if(!a) return;
+    try{ const p = a.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){}
+  },
+  stop(name){
+    const a = this.channels[name];
+    if(!a) return;
+    try{ a.pause(); a.currentTime = 0; }catch(e){}
+  }
 };
-
-/* =========================================================
-   FLOOR SYSTEM
-   ========================================================= */
-
-const FLOORS = {
-
-    1: {
-        name: "ARCHIVE",
-        y: 0,
-        spawn: new THREE.Vector3(
-            -12,
-            1.7,
-            15
-        )
-    },
-
-    2: {
-        name: "OBSERVATION",
-        y: 8,
-        spawn: new THREE.Vector3(
-            -12,
-            9.7,
-            15
-        )
-    },
-
-    3: {
-        name: "CONTAINMENT",
-        y: 16,
-        spawn: new THREE.Vector3(
-            -12,
-            17.7,
-            15
-        )
-    }
-
-};
-
-let currentFloor = 1;
-
-/* =========================================================
-   WORLD GROUPS
-   ========================================================= */
-
-const world =
-    new THREE.Group();
-
-scene.add(world);
-
-const interactiveObjects = [];
-
-const colliders = [];
-
-/* =========================================================
-   HELPERS
-   ========================================================= */
-
-function addBox(
-    x,
-    y,
-    z,
-    w,
-    h,
-    d,
-    material,
-    collision = true
-) {
-
-    const mesh =
-        new THREE.Mesh(
-            new THREE.BoxGeometry(
-                w,
-                h,
-                d
-            ),
-            material
-        );
-
-    mesh.position.set(
-        x,
-        y,
-        z
-    );
-
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-
-    world.add(mesh);
-
-    if (collision) {
-        colliders.push({
-            x,
-            y,
-            z,
-            w,
-            h,
-            d
-        });
-    }
-
-    return mesh;
-}
-
-function addLight(
-    color,
-    intensity,
-    distance,
-    x,
-    y,
-    z
-) {
-
-    const light =
-        new THREE.PointLight(
-            color,
-            intensity,
-            distance
-        );
-
-    light.position.set(
-        x,
-        y,
-        z
-    );
-
-    light.castShadow = true;
-
-    world.add(light);
-
-    return light;
-}
-
-/* =========================================================
-   FLOOR ROOM
-   ========================================================= */
-
-function createFloor(
-    floor,
-    color
-) {
-
-    const y =
-        FLOORS[floor].y;
-
-    const floorMesh =
-        new THREE.Mesh(
-            new THREE.BoxGeometry(
-                60,
-                .3,
-                48
-            ),
-            new THREE.MeshStandardMaterial({
-                color,
-                roughness: .55,
-                metalness: .4
-            })
-        );
-
-    floorMesh.position.set(
-        0,
-        y,
-        0
-    );
-
-    floorMesh.receiveShadow = true;
-
-    world.add(floorMesh);
-
-    const ceiling =
-        addBox(
-            0,
-            y + 7.2,
-            0,
-            60,
-            .3,
-            48,
-            materials.ceiling
-        );
-
-    /* Outer walls */
-
-    addBox(
-        0,
-        y + 3.5,
-        -24,
-        60,
-        7,
-        1,
-        materials.wall
-    );
-
-    addBox(
-        0,
-        y + 3.5,
-        24,
-        60,
-        7,
-        1,
-        materials.wall
-    );
-
-    addBox(
-        -30,
-        y + 3.5,
-        0,
-        1,
-        7,
-        48,
-        materials.wall
-    );
-
-    addBox(
-        30,
-        y + 3.5,
-        0,
-        1,
-        7,
-        48,
-        materials.wall
-    );
-
-    /* Ceiling strips */
-
-    for (
-        let x = -25;
-        x <= 25;
-        x += 10
-    ) {
-
-        const light =
-            new THREE.Mesh(
-                new THREE.BoxGeometry(
-                    .7,
-                    .08,
-                    9
-                ),
-                materials.white
-            );
-
-        light.position.set(
-            x,
-            y + 7,
-            0
-        );
-
-        world.add(light);
-
-        addLight(
-            0xcde5ff,
-            .6,
-            18,
-            x,
-            y + 6.6,
-            0
-        );
-    }
-
-}
-
-/* =========================================================
-   ARCHITECTURE
-   ========================================================= */
-
-function buildFloor1() {
-
-    const y =
-        FLOORS[1].y;
-
-    createFloor(
-        1,
-        0x111722
-    );
-
-    /*
-       Central archive corridor
-    */
-
-    addBox(
-        -5,
-        y + 3.5,
-        4,
-        1,
-        7,
-        22,
-        materials.wallDark
-    );
-
-    addBox(
-        10,
-        y + 3.5,
-        -5,
-        1,
-        7,
-        18,
-        materials.wallDark
-    );
-
-    /*
-       Archive room
-    */
-
-    addBox(
-        -17,
-        y + 3.5,
-        -8,
-        18,
-        7,
-        1,
-        materials.wallDark
-    );
-
-    /*
-       Server room
-    */
-
-    addBox(
-        17,
-        y + 3.5,
-        7,
-        1,
-        7,
-        16,
-        materials.wallDark
-    );
-
-    /*
-       Archive monitors
-    */
-
-    for (
-        let i = 0;
-        i < 6;
-        i++
-    ) {
-
-        const monitor =
-            addBox(
-                -25,
-                y + 2.6,
-                -17 + i * 5,
-                .25,
-                2.3,
-                3,
-                materials.terminal,
-                false
-            );
-
-        addBox(
-            -24.82,
-            y + 2.6,
-            -17 + i * 5,
-            .08,
-            1.5,
-            2.3,
-            i === 2
-                ? materials.red
-                : materials.cyan,
-            false
-        );
-    }
-
-    /*
-       Terminal
-    */
-
-    createTerminal(
-        -16,
-        y + 1.7,
-        -3,
-        "archive"
-    );
-
-    /*
-       Elevator
-    */
-
-    createElevator(
-        18,
-        y,
-        -16
-    );
-
-    addLight(
-        0xff2030,
-        1.5,
-        12,
-        -18,
-        y + 5.5,
-        -3
-    );
-}
-
-function buildFloor2() {
-
-    const y =
-        FLOORS[2].y;
-
-    createFloor(
-        2,
-        0x121725
-    );
-
-    /*
-       Observation rooms
-    */
-
-    for (
-        let i = -2;
-        i <= 2;
-        i++
-    ) {
-
-        const z =
-            i * 8;
-
-        addBox(
-            -18,
-            y + 3.5,
-            z,
-            18,
-            7,
-            .5,
-            materials.wallDark
-        );
-
-        const glass =
-            new THREE.Mesh(
-                new THREE.BoxGeometry(
-                    .1,
-                    4.8,
-                    5.5
-                ),
-                materials.glass
-            );
-
-        glass.position.set(
-            -9,
-            y + 3,
-            z
-        );
-
-        world.add(glass);
-
-        addLight(
-            0x284cff,
-            .9,
-            10,
-            -7,
-            y + 3,
-            z
-        );
-    }
-
-    /*
-       Observation monitors
-    */
-
-    for (
-        let i = -2;
-        i <= 2;
-        i++
-    ) {
-
-        createMonitor(
-            4,
-            y + 2.7,
-            i * 7
-        );
-    }
-
-    /*
-       Power terminal
-    */
-
-    createTerminal(
-        14,
-        y + 1.7,
-        -12,
-        "power"
-    );
-
-    /*
-       Strange red corridor
-    */
-
-    addLight(
-        0xff1428,
-        3,
-        20,
-        18,
-        y + 5.4,
-        12
-    );
-
-    /*
-       Elevator
-    */
-
-    createElevator(
-        18,
-        y,
-        -16
-    );
-}
-
-function buildFloor3() {
-
-    const y =
-        FLOORS[3].y;
-
-    createFloor(
-        3,
-        0x0b0b12
-    );
-
-    /*
-       Containment architecture
-    */
-
-    addBox(
-        0,
-        y + 3.5,
-        0,
-        1,
-        7,
-        42,
-        materials.wallDark
-    );
-
-    /*
-       Large containment chamber
-    */
-
-    addBox(
-        11,
-        y + 3.5,
-        0,
-        1,
-        7,
-        30,
-        materials.wallDark
-    );
-
-    /*
-       Glass chamber
-    */
-
-    const chamberGlass =
-        new THREE.Mesh(
-            new THREE.BoxGeometry(
-                14,
-                6,
-                14
-            ),
-            materials.glass
-        );
-
-    chamberGlass.position.set(
-        18,
-        y + 3,
-        5
-    );
-
-    world.add(
-        chamberGlass
-    );
-
-    /*
-       Containment core
-    */
-
-    createEyeContainment(
-        18,
-        y + 3.4,
-        5
-    );
-
-    /*
-       Subject report
-    */
-
-    createTerminal(
-        -14,
-        y + 1.7,
-        -8,
-        "subject"
-    );
-
-    /*
-       Manual release
-    */
-
-    createTerminal(
-        -14,
-        y + 1.7,
-        10,
-        "release"
-    );
-
-    /*
-       Red emergency lighting
-    */
-
-    addLight(
-        0xff0018,
-        4,
-        26,
-        16,
-        y + 6,
-        5
-    );
-
-    addLight(
-        0xff0018,
-        1.5,
-        18,
-        -15,
-        y + 5,
-        10
-    );
-
-    /*
-       Final elevator
-    */
-
-    createElevator(
-        18,
-        y,
-        -16
-    );
-}
-
-/* =========================================================
-   TERMINALS
-   ========================================================= */
-
-function createTerminal(
-    x,
-    y,
-    z,
-    id
-) {
-
-    const group =
-        new THREE.Group();
-
-    group.position.set(
-        x,
-        y,
-        z
-    );
-
-    const body =
-        new THREE.Mesh(
-            new THREE.BoxGeometry(
-                1.2,
-                1.9,
-                .65
-            ),
-            materials.terminal
-        );
-
-    body.castShadow = true;
-
-    group.add(body);
-
-    const screen =
-        new THREE.Mesh(
-            new THREE.BoxGeometry(
-                .9,
-                .85,
-                .04
-            ),
-            materials.cyan
-        );
-
-    screen.position.set(
-        0,
-        .25,
-        -.34
-    );
-
-    group.add(screen);
-
-    const button =
-        new THREE.Mesh(
-            new THREE.BoxGeometry(
-                .2,
-                .12,
-                .08
-            ),
-            materials.red
-        );
-
-    button.position.set(
-        0,
-        -.45,
-        -.36
-    );
-
-    group.add(button);
-
-    world.add(group);
-
-    interactiveObjects.push({
-        type: "terminal",
-        id,
-        object: group,
-        used: false
-    });
-}
-
-/* =========================================================
-   MONITORS
-   ========================================================= */
-
-function createMonitor(
-    x,
-    y,
-    z
-) {
-
-    const frame =
-        new THREE.Mesh(
-            new THREE.BoxGeometry(
-                3,
-                2,
-                .25
-            ),
-            materials.wallDark
-        );
-
-    frame.position.set(
-        x,
-        y,
-        z
-    );
-
-    world.add(frame);
-
-    const screen =
-        new THREE.Mesh(
-            new THREE.PlaneGeometry(
-                2.5,
-                1.5
-            ),
-            new THREE.MeshBasicMaterial({
-                color: 0x162c3c
-            })
-        );
-
-    screen.position.set(
-        x,
-        y,
-        z - .14
-    );
-
-    screen.rotation.y =
-        Math.PI / 2;
-
-    world.add(screen);
-}
-
-/* =========================================================
-   ELEVATOR
-   ========================================================= */
-
-function createElevator(
-    x,
-    y,
-    z
-) {
-
-    const frame =
-        addBox(
-            x,
-            y + 3.5,
-            z,
-            5,
-            7,
-            1,
-            materials.wallDark
-        );
-
-    const leftDoor =
-        new THREE.Mesh(
-            new THREE.BoxGeometry(
-                2.25,
-                6.2,
-                .25
-            ),
-            materials.wall
-        );
-
-    const rightDoor =
-        new THREE.Mesh(
-            new THREE.BoxGeometry(
-                2.25,
-                6.2,
-                .25
-            ),
-            materials.wall
-        );
-
-    leftDoor.position.set(
-        x - 1.1,
-        y + 3.1,
-        z - .5
-    );
-
-    rightDoor.position.set(
-        x + 1.1,
-        y + 3.1,
-        z - .5
-    );
-
-    world.add(
-        leftDoor,
-        rightDoor
-    );
-
-    interactiveObjects.push({
-        type: "elevator",
-        object: frame,
-        x,
-        y,
-        z,
-        leftDoor,
-        rightDoor
-    });
-}
-
-/* =========================================================
-   EYE CONTAINMENT
-   ========================================================= */
-
-let eyeMesh = null;
-let eyeLight = null;
-
-function createEyeContainment(
-    x,
-    y,
-    z
-) {
-
-    const group =
-        new THREE.Group();
-
-    group.position.set(
-        x,
-        y,
-        z
-    );
-
-    /*
-       Outer rings
-    */
-
-    for (
-        let i = 0;
-        i < 3;
-        i++
-    ) {
-
-        const ring =
-            new THREE.Mesh(
-                new THREE.TorusGeometry(
-                    3.2 + i*.8,
-                    .055,
-                    10,
-                    80
-                ),
-                new THREE.MeshBasicMaterial({
-                    color:
-                        i === 2
-                            ? 0xff1525
-                            : 0x526078
-                })
-            );
-
-        ring.rotation.x =
-            Math.PI / 2;
-
-        group.add(ring);
-    }
-
-    /*
-       Eye white
-    */
-
-    const white =
-        new THREE.Mesh(
-            new THREE.SphereGeometry(
-                1.35,
-                48,
-                32
-            ),
-            new THREE.MeshStandardMaterial({
-                color: 0xe9eef7,
-                roughness: .28
-            })
-        );
-
-    white.scale.set(
-        1.55,
-        .78,
-        .4
-    );
-
-    group.add(white);
-
-    /*
-       Iris
-    */
-
-    const iris =
-        new THREE.Mesh(
-            new THREE.SphereGeometry(
-                .6,
-                40,
-                24
-            ),
-            new THREE.MeshStandardMaterial({
-                color: 0xff1830,
-                emissive: 0xff0018,
-                emissiveIntensity: 5
-            })
-        );
-
-    iris.position.z =
-        -.42;
-
-    iris.scale.z =
-        .45;
-
-    group.add(iris);
-
-    /*
-       Pupil
-    */
-
-    const pupil =
-        new THREE.Mesh(
-            new THREE.SphereGeometry(
-                .28,
-                32,
-                20
-            ),
-            new THREE.MeshBasicMaterial({
-                color: 0x000000
-            })
-        );
-
-    pupil.position.z =
-        -.72;
-
-    group.add(pupil);
-
-    eyeMesh =
-        group;
-
-    eyeLight =
-        new THREE.PointLight(
-            0xff0018,
-            4,
-            22
-        );
-
-    group.add(
-        eyeLight
-    );
-
-    world.add(group);
-}
-
-/* =========================================================
-   PARTICLES
-   ========================================================= */
-
-const particleCount = 600;
-
-const particleGeometry =
-    new THREE.BufferGeometry();
-
-const particlePositions =
-    new Float32Array(
-        particleCount * 3
-    );
-
-for (
-    let i = 0;
-    i < particleCount;
-    i++
-) {
-
-    particlePositions[i*3] =
-        (Math.random()-.5)*55;
-
-    particlePositions[i*3+1] =
-        Math.random()*23;
-
-    particlePositions[i*3+2] =
-        (Math.random()-.5)*44;
-}
-
-particleGeometry.setAttribute(
-    "position",
-    new THREE.BufferAttribute(
-        particlePositions,
-        3
-    )
-);
-
-const particleMaterial =
-    new THREE.PointsMaterial({
-        color: 0x718096,
-        size: .035,
-        transparent: true,
-        opacity: .3
-    });
-
-const particles =
-    new THREE.Points(
-        particleGeometry,
-        particleMaterial
-    );
-
-scene.add(particles);
-
-/* =========================================================
-   PLAYER
-   ========================================================= */
-
-const player = {
-
-    position:
-        new THREE.Vector3(
-            -12,
-            1.7,
-            15
-        ),
-
-    yaw: 0,
-
-    pitch: 0,
-
-    speed: 4.2,
-
-    radius: .38
-
-};
-
-camera.position.copy(
-    player.position
-);
-
-/* =========================================================
-   INPUT
-   ========================================================= */
-
-const keys = {};
-
-window.addEventListener(
-    "keydown",
-    e => {
-
-        keys[e.code] = true;
-
-        if (
-            e.code === "KeyE"
-        ) {
-
-            interact();
-        }
-
-    }
-);
-
-window.addEventListener(
-    "keyup",
-    e => {
-        keys[e.code] = false;
-    }
-);
-
-/* =========================================================
-   MOUSE LOOK
-   ========================================================= */
-
-let mouseLocked = false;
-
-renderer.domElement.addEventListener(
-    "click",
-    () => {
-
-        if (
-            gameStarted &&
-            !isMobile()
-        ) {
-
-            renderer.domElement
-                .requestPointerLock();
-        }
-
-    }
-);
-
-document.addEventListener(
-    "pointerlockchange",
-    () => {
-
-        mouseLocked =
-            document.pointerLockElement ===
-            renderer.domElement;
-
-    }
-);
-
-document.addEventListener(
-    "mousemove",
-    e => {
-
-        if (!mouseLocked) return;
-
-        player.yaw -=
-            e.movementX * .0022;
-
-        player.pitch -=
-            e.movementY * .0018;
-
-        player.pitch =
-            Math.max(
-                -.9,
-                Math.min(
-                    .9,
-                    player.pitch
-                )
-            );
-
-    }
-);
-
-/* =========================================================
-   MOBILE
-   ========================================================= */
-
-function isMobile() {
-    return (
-        "ontouchstart" in window ||
-        navigator.maxTouchPoints > 0
-    );
-}
-
-function bindMobile(
-    id,
-    key
-) {
-
-    const button =
-        document.getElementById(id);
-
-    button.addEventListener(
-        "touchstart",
-        e => {
-
-            e.preventDefault();
-
-            keys[key] = true;
-
-        },
-        {
-            passive: false
-        }
-    );
-
-    button.addEventListener(
-        "touchend",
-        e => {
-
-            e.preventDefault();
-
-            keys[key] = false;
-
-        },
-        {
-            passive: false
-        }
-    );
-
-    button.addEventListener(
-        "touchcancel",
-        () => {
-
-            keys[key] = false;
-
-        }
-    );
-}
-
-bindMobile(
-    "up",
-    "KeyW"
-);
-
-bindMobile(
-    "down",
-    "KeyS"
-);
-
-bindMobile(
-    "left",
-    "ArrowLeft"
-);
-
-bindMobile(
-    "right",
-    "ArrowRight"
-);
-
-document
-    .getElementById(
-        "mobileInteract"
-    )
-    .addEventListener(
-        "touchstart",
-        e => {
-
-            e.preventDefault();
-
-            interact();
-
-        },
-        {
-            passive: false
-        }
-    );
-
-/* =========================================================
-   TOUCH LOOK
-   ========================================================= */
-
-let lookTouch = null;
-
-renderer.domElement.addEventListener(
-    "touchstart",
-    e => {
-
-        if (
-            e.touches.length !== 1
-        ) {
-            return;
-        }
-
-        lookTouch = {
-            x:
-                e.touches[0].clientX,
-            y:
-                e.touches[0].clientY
-        };
-
-    },
-    {
-        passive: true
-    }
-);
-
-renderer.domElement.addEventListener(
-    "touchmove",
-    e => {
-
-        if (
-            !lookTouch ||
-            e.touches.length !== 1
-        ) {
-            return;
-        }
-
-        const touch =
-            e.touches[0];
-
-        const dx =
-            touch.clientX -
-            lookTouch.x;
-
-        const dy =
-            touch.clientY -
-            lookTouch.y;
-
-        lookTouch.x =
-            touch.clientX;
-
-        lookTouch.y =
-            touch.clientY;
-
-        player.yaw -=
-            dx * .006;
-
-        player.pitch -=
-            dy * .004;
-
-        player.pitch =
-            Math.max(
-                -.9,
-                Math.min(
-                    .9,
-                    player.pitch
-                )
-            );
-
-    },
-    {
-        passive: true
-    }
-);
-
-renderer.domElement.addEventListener(
-    "touchend",
-    () => {
-        lookTouch = null;
-    }
-);
-
-/* =========================================================
-   COLLISION
-   ========================================================= */
-
-function blocked(
-    position
-) {
-
-    const floor =
-        FLOORS[currentFloor];
-
-    for (
-        const c of colliders
-    ) {
-
-        /*
-           Ignore geometry
-           belonging to other floors.
-        */
-
-        if (
-            Math.abs(
-                c.y -
-                (floor.y + 3.5)
-            ) > 5
-        ) {
-            continue;
-        }
-
-        const minX =
-            c.x - c.w/2 -
-            player.radius;
-
-        const maxX =
-            c.x + c.w/2 +
-            player.radius;
-
-        const minZ =
-            c.z - c.d/2 -
-            player.radius;
-
-        const maxZ =
-            c.z + c.d/2 +
-            player.radius;
-
-        if (
-            position.x > minX &&
-            position.x < maxX &&
-            position.z > minZ &&
-            position.z < maxZ
-        ) {
-
-            return true;
-        }
-    }
-
-    return false;
-}
-
-/* =========================================================
-   MOVEMENT
-   ========================================================= */
-
-function updateMovement(
-    delta
-) {
-
-    let forward = 0;
-    let strafe = 0;
-
-    if (
-        keys["KeyW"] ||
-        keys["ArrowUp"]
-    ) {
-        forward += 1;
-    }
-
-    if (
-        keys["KeyS"] ||
-        keys["ArrowDown"]
-    ) {
-        forward -= 1;
-    }
-
-    if (
-        keys["KeyA"]
-    ) {
-        strafe -= 1;
-    }
-
-    if (
-        keys["KeyD"]
-    ) {
-        strafe += 1;
-    }
-
-    if (
-        keys["ArrowLeft"]
-    ) {
-        player.yaw +=
-            2.1 * delta;
-    }
-
-    if (
-        keys["ArrowRight"]
-    ) {
-        player.yaw -=
-            2.1 * delta;
-    }
-
-    if (
-        forward === 0 &&
-        strafe === 0
-    ) {
-        return;
-    }
-
-    const direction =
-        new THREE.Vector3();
-
-    direction.set(
-        Math.sin(player.yaw),
-        0,
-        Math.cos(player.yaw)
-    );
-
-    const right =
-        new THREE.Vector3(
-            Math.cos(player.yaw),
-            0,
-            -Math.sin(player.yaw)
-        );
-
-    const movement =
-        new THREE.Vector3();
-
-    movement.addScaledVector(
-        direction,
-        forward
-    );
-
-    movement.addScaledVector(
-        right,
-        strafe
-    );
-
-    movement.normalize();
-
-    movement.multiplyScalar(
-        player.speed *
-        delta
-    );
-
-    const next =
-        player.position.clone();
-
-    next.x += movement.x;
-
-    if (!blocked(next)) {
-        player.position.x =
-            next.x;
-    }
-
-    next.copy(
-        player.position
-    );
-
-    next.z += movement.z;
-
-    if (!blocked(next)) {
-        player.position.z =
-            next.z;
-    }
-}
-
-/* =========================================================
-   INTERACTION
-   ========================================================= */
-
-function getNearestInteractive() {
-
-    let nearest = null;
-
-    let distance =
-        Infinity;
-
-    for (
-        const item of
-        interactiveObjects
-    ) {
-
-        const position =
-            new THREE.Vector3();
-
-        item.object
-            .getWorldPosition(
-                position
-            );
-
-        const d =
-            player.position
-                .distanceTo(
-                    position
-                );
-
-        if (
-            d < 3 &&
-            d < distance
-        ) {
-
-            distance = d;
-            nearest = item;
-        }
-    }
-
-    return nearest;
-}
-
-function interact() {
-
-    if (!gameStarted) {
-        return;
-    }
-
-    const item =
-        getNearestInteractive();
-
-    if (!item) {
-        return;
-    }
-
-    if (
-        item.type ===
-        "terminal"
-    ) {
-
-        useTerminal(item);
-
-        return;
-    }
-
-    if (
-        item.type ===
-        "elevator"
-    ) {
-
-        useElevator(item);
-
-        return;
-    }
-}
-
-/* =========================================================
-   TERMINAL LOGIC
-   ========================================================= */
-
-let archiveRead = false;
-let observationPower = false;
-let subjectReport = false;
-let releaseReady = false;
-
-function useTerminal(
-    terminal
-) {
-
-    if (
-        terminal.id ===
-        "archive"
-    ) {
-
-        if (archiveRead) {
-            say(
-                "SYSTEM",
-                "ARCHIVE ALREADY ACCESSED."
-            );
-
-            return;
-        }
-
-        archiveRead = true;
-
-        objective.textContent =
-            "TAKE THE ELEVATOR TO FLOOR 02.";
-
-        say(
-            "BLACK IRIS",
-            "ARCHIVE ACCESS GRANTED."
-        );
-
-        setTimeout(() => {
-
-            say(
-                "BLACK IRIS",
-                "SUBJECT B-001 // CONTAINMENT STATUS: ACTIVE."
-            );
-
-        }, 2600);
-
-        return;
-    }
-
-    if (
-        terminal.id ===
-        "power"
-    ) {
-
-        if (!archiveRead) {
-
-            say(
-                "POWER",
-                "ARCHIVE CLEARANCE REQUIRED."
-            );
-
-            return;
-        }
-
-        if (observationPower) {
-
-            say(
-                "POWER",
-                "OBSERVATION SYSTEM ALREADY ONLINE."
-            );
-
-            return;
-        }
-
-        observationPower = true;
-
-        objective.textContent =
-            "FIND THE SUBJECT REPORT.";
-
-        signalText.textContent =
-            "UNSTABLE";
-
-        say(
-            "POWER",
-            "OBSERVATION SYSTEM RESTORED."
-        );
-
-        setTimeout(() => {
-
-            signalText.textContent =
-                "WATCHING";
-
-            say(
-                "UNKNOWN SIGNAL",
-                "I CAN SEE YOU."
-            );
-
-        }, 3500);
-
-        return;
-    }
-
-    if (
-        terminal.id ===
-        "subject"
-    ) {
-
-        if (!observationPower) {
-
-            say(
-                "SUBJECT REPORT",
-                "SYSTEM OFFLINE."
-            );
-
-            return;
-        }
-
-        if (subjectReport) {
-
-            say(
-                "SUBJECT REPORT",
-                "FILE ALREADY READ."
-            );
-
-            return;
-        }
-
-        subjectReport = true;
-
-        objective.textContent =
-            "FIND THE MANUAL RELEASE.";
-
-        say(
-            "SUBJECT REPORT",
-            "B-001 WAS NEVER THE THREAT."
-        );
-
-        setTimeout(() => {
-
-            say(
-                "SUBJECT REPORT",
-                "THE SUBJECT HAS BEEN CONTAINED FOR 417 DAYS."
-            );
-
-        }, 2800);
-
-        setTimeout(() => {
-
-            say(
-                "SUBJECT REPORT",
-                "MANUAL RELEASE IS POSSIBLE."
-            );
-
-        }, 5600);
-
-        return;
-    }
-
-    if (
-        terminal.id ===
-        "release"
-    ) {
-
-        if (!subjectReport) {
-
-            say(
-                "CONTAINMENT",
-                "MANUAL RELEASE LOCKED."
-            );
-
-            return;
-        }
-
-        if (!releaseReady) {
-
-            releaseReady = true;
-
-            objective.textContent =
-                "RELEASE SUBJECT B-001.";
-
-            say(
-                "CONTAINMENT",
-                "MANUAL RELEASE ENABLED."
-            );
-
-            setTimeout(() => {
-
-                say(
-                    "THE EYE",
-                    "YOU FOUND ME."
-                );
-
-            }, 2800);
-
-            setTimeout(() => {
-
-                say(
-                    "THE EYE",
-                    "THEY TOLD YOU I WAS THE MONSTER."
-                );
-
-            }, 5600);
-
-            setTimeout(() => {
-
-                say(
-                    "THE EYE",
-                    "THEY NEVER TOLD YOU I WAS A PRISONER."
-                );
-
-            }, 8400);
-
-            return;
-        }
-
-        releaseSubject();
-    }
-}
-
-/* =========================================================
-   ELEVATOR
-   ========================================================= */
-
-function useElevator(
-    elevator
-) {
-
-    const distance =
-        player.position.distanceTo(
-            new THREE.Vector3(
-                elevator.x,
-                player.position.y,
-                elevator.z
-            )
-        );
-
-    if (distance > 4) {
-        return;
-    }
-
-    if (
-        currentFloor === 1
-    ) {
-
-        if (!archiveRead) {
-
-            say(
-                "ELEVATOR",
-                "ACCESS DENIED."
-            );
-
-            return;
-        }
-
-        moveFloor(2);
-
-        return;
-    }
-
-    if (
-        currentFloor === 2
-    ) {
-
-        if (!observationPower) {
-
-            say(
-                "ELEVATOR",
-                "POWER REQUIRED."
-            );
-
-            return;
-        }
-
-        moveFloor(3);
-
-        return;
-    }
-
-    if (
-        currentFloor === 3
-    ) {
-
-        say(
-            "ELEVATOR",
-            "THERE IS NOWHERE ELSE TO GO."
-        );
-    }
-}
-
-function moveFloor(
-    floor
-) {
-
-    currentFloor = floor;
-
-    const spawn =
-        FLOORS[floor].spawn;
-
-    player.position.copy(
-        spawn
-    );
-
-    player.yaw = 0;
-    player.pitch = 0;
-
-    floorName.textContent =
-        FLOORS[floor].name;
-
-    if (floor === 2) {
-
-        objective.textContent =
-            "RESTORE OBSERVATION POWER.";
-
-    }
-
-    if (floor === 3) {
-
-        objective.textContent =
-            "FIND THE SUBJECT REPORT.";
-
-        signalText.textContent =
-            "ACTIVE";
-    }
-
-    say(
-        "ELEVATOR",
-        "FLOOR " + floor + "."
-    );
-}
-
-/* =========================================================
-   RELEASE
-   ========================================================= */
-
-let released = false;
-
-function releaseSubject() {
-
-    if (released) {
-        return;
-    }
-
-    released = true;
-
-    objective.textContent =
-        "CONTAINMENT RELEASED.";
-
-    signalText.textContent =
-        "FREE";
-
-    /*
-       Eye reacts
-    */
-
-    if (eyeLight) {
-
-        eyeLight.intensity =
-            10;
-    }
-
-    if (eyeMesh) {
-
-        eyeMesh.scale.set(
-            1.15,
-            1.15,
-            1.15
-        );
-    }
-
-    flashRed();
-
-    say(
-        "CONTAINMENT",
-        "MANUAL RELEASE ACCEPTED."
-    );
-
-    setTimeout(() => {
-
-        say(
-            "THE EYE",
-            "YOU DID IT."
-        );
-
-    }, 2800);
-
-    setTimeout(() => {
-
-        say(
-            "THE EYE",
-            "NOW RUN."
-        );
-
-    }, 5200);
-
-    setTimeout(() => {
-
-        say(
-            "THE EYE",
-            "I'LL SEE YOU ON THE OTHER SIDE."
-        );
-
-    }, 8000);
-
-    setTimeout(() => {
-
-        endGame();
-
-    }, 11500);
-}
-
-/* =========================================================
-   DIALOGUE
-   ========================================================= */
-
-let messageTimer = null;
-
-function say(
-    title,
-    text,
-    duration = 2600
-) {
-
-    messageTitle.textContent =
-        title;
-
-    messageText.textContent =
-        text;
-
-    message.classList.add(
-        "show"
-    );
-
-    clearTimeout(
-        messageTimer
-    );
-
-    messageTimer =
-        setTimeout(() => {
-
-            message.classList.remove(
-                "show"
-            );
-
-        }, duration);
-
-}
-
-/* =========================================================
-   RED EFFECT
-   ========================================================= */
-
-function flashRed() {
-
-    redFlash.style.opacity =
-        ".7";
-
-    setTimeout(() => {
-
-        redFlash.style.opacity =
-            "0";
-
-    }, 250);
-}
-
-/* =========================================================
-   AUDIO SYSTEM
-   ========================================================= */
-
-/*
-    SOUND IS INTENTIONALLY EMPTY FOR NOW.
-
-    Later you can add:
-
-    sounds.ambience =
-        new Audio("audio/ambience/facility.mp3");
-
-    sounds.door =
-        new Audio("audio/sfx/door.mp3");
-
-    sounds.eye =
-        new Audio("audio/voice/eye_01.mp3");
-
-    The gameplay already has dedicated
-    locations where these can be triggered.
-*/
-
-const sounds = {
-
-    ambience: null,
-
-    footsteps: null,
-
-    door: null,
-
-    terminal: null,
-
-    elevator: null,
-
-    alarm: null,
-
-    eye: null,
-
-    release: null
-
-};
-
-/* =========================================================
-   START
-   ========================================================= */
-
+AudioSystem.register('ambience_archive', 'audio/ambience/archive.mp3', {loop:true, volume:0.35});
+AudioSystem.register('ambience_observation', 'audio/ambience/observation.mp3', {loop:true, volume:0.35});
+AudioSystem.register('ambience_containment', 'audio/ambience/containment.mp3', {loop:true, volume:0.4});
+AudioSystem.register('sfx_terminal', 'audio/sfx/terminal.mp3', {volume:0.5});
+AudioSystem.register('sfx_door', 'audio/sfx/door.mp3', {volume:0.5});
+AudioSystem.register('sfx_elevator', 'audio/sfx/elevator.mp3', {volume:0.5});
+AudioSystem.register('sfx_alarm', 'audio/sfx/alarm.mp3', {loop:true, volume:0.3});
+AudioSystem.register('sfx_release', 'audio/sfx/release.mp3', {volume:0.6});
+AudioSystem.register('voice_eye', 'audio/voice/eye.mp3', {volume:0.6});
+AudioSystem.register('sfx_footstep', 'audio/sfx/footstep.mp3', {volume:0.25});
+
+/* =========================================================================
+   CONFIG
+========================================================================= */
+const EYE_HEIGHT   = 1.65;
+const PLAYER_RADIUS= 0.42;
+const MOVE_SPEED   = 4.0;
+const FLOOR_Y       = [0, 60, 120];
+const WALL_HEIGHT   = 4.2;
+const INTERACT_DIST = 3.2;
+const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+
+/* =========================================================================
+   GLOBAL STATE
+========================================================================= */
+let scene, camera, renderer, clock;
+let floors = []; // {group, colliders:[], interactables:[], fogColor, fogNear, fogFar, lights:[]}
+let player = { x:0, y:0, z:8, yaw:0, pitch:0, floor:0 };
+let keys = {};
+let pointerLocked = false;
 let gameStarted = false;
+let currentInteractable = null;
+let storyStep = 1;                 // drives story progression
+let elevatorUnlocked = [true,false,false]; // can travel TO floor index
+let eyeGroup=null, eyeLight=null, eyeRings=[], eyeReleased=false;
+let animMixers = [];
+let msgQueueBusy = false;
+let flickerLights = [];
+let secCameras = [];
 
-function startGame() {
+const joy = { active:false, id:null, baseX:0, baseY:0, x:0, y:0 };
+const look = { active:false, id:null, lastX:0, lastY:0 };
 
-    if (gameStarted) {
-        return;
-    }
+/* =========================================================================
+   MATERIALS
+========================================================================= */
+function mat(opts){ return new THREE.MeshStandardMaterial(opts); }
+const MATS = {
+  // Floor 1 — Archive
+  a_wall:  mat({color:0xcfd8dd, roughness:0.85, metalness:0.05}),
+  a_wallDk:mat({color:0x8fa2ab, roughness:0.8, metalness:0.1}),
+  a_floor: mat({color:0x1e2a33, roughness:0.65, metalness:0.2}),
+  a_ceil:  mat({color:0xe7edf0, roughness:0.9}),
+  a_glass: mat({color:0xbfe9f5, roughness:0.05, metalness:0.1, transparent:true, opacity:0.28}),
+  a_panel: mat({color:0x0d1b22, emissive:0x2fd6f2, emissiveIntensity:0.9, roughness:0.4}),
+  // Floor 2 — Observation
+  o_wall:  mat({color:0x232a45, roughness:0.85}),
+  o_wallDk:mat({color:0x171b30, roughness:0.85}),
+  o_floor: mat({color:0x0f1120, roughness:0.6, metalness:0.25}),
+  o_ceil:  mat({color:0x181c30, roughness:0.9}),
+  o_glass: mat({color:0x7fb6ff, roughness:0.05, transparent:true, opacity:0.22}),
+  o_panelWarn: mat({color:0x1a0d10, emissive:0xff2f47, emissiveIntensity:1.0, roughness:0.4}),
+  o_panelCy:   mat({color:0x0d1622, emissive:0x4be3ff, emissiveIntensity:0.7, roughness:0.4}),
+  // Floor 3 — Containment
+  c_wall:  mat({color:0x14141a, roughness:0.9, metalness:0.15}),
+  c_wallDk:mat({color:0x0a0a0d, roughness:0.9}),
+  c_floor: mat({color:0x050506, roughness:0.55, metalness:0.3}),
+  c_ceil:  mat({color:0x0c0c10, roughness:0.95}),
+  c_metal: mat({color:0x2a2a30, roughness:0.4, metalness:0.7}),
+  c_panelRed: mat({color:0x120607, emissive:0xff2233, emissiveIntensity:1.1, roughness:0.4}),
+  // shared
+  terminal: mat({color:0x1b232a, roughness:0.4, metalness:0.5}),
+  camBody:  mat({color:0x24303a, roughness:0.5, metalness:0.6}),
+  camLens:  mat({color:0x0a0d10, emissive:0xff3b4e, emissiveIntensity:0.6, roughness:0.2}),
+  elevatorFrame: mat({color:0x3a444d, roughness:0.4, metalness:0.6}),
+  elevatorDoor:  mat({color:0x232b31, roughness:0.35, metalness:0.7}),
+};
 
-    gameStarted = true;
-
-    intro.classList.add(
-        "hidden"
-    );
-
-    hud.classList.remove(
-        "hidden"
-    );
-
-    say(
-        "BLACK IRIS",
-        "The archive is still running."
-    );
-
-    setTimeout(() => {
-
-        say(
-            "BLACK IRIS",
-            "Find the terminal."
-        );
-
-    }, 3200);
-
+/* =========================================================================
+   SCREEN TEXTURES (canvas-generated monitor states)
+========================================================================= */
+function makeScreenTexture(state){
+  const c = document.createElement('canvas'); c.width=160; c.height=112;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#040608'; ctx.fillRect(0,0,c.width,c.height);
+  if(state==='normal'){
+    ctx.strokeStyle = 'rgba(75,227,255,0.9)'; ctx.fillStyle='rgba(75,227,255,0.9)';
+    ctx.font = '9px monospace';
+    ctx.fillText('SYS: NOMINAL', 8, 16);
+    for(let i=0;i<6;i++){ ctx.fillRect(8, 26+i*12, 30+Math.random()*90, 5); }
+  } else if(state==='warning'){
+    ctx.fillStyle='rgba(255,47,71,0.85)';
+    ctx.font='bold 11px monospace';
+    ctx.fillText('WARNING', 10, 20);
+    ctx.font='8px monospace';
+    ctx.fillText('POWER FAULT', 10, 36);
+    for(let i=0;i<5;i++){ ctx.fillRect(10, 48+i*10, 20+Math.random()*100, 4); }
+  } else if(state==='observation'){
+    ctx.strokeStyle='rgba(75,227,255,0.5)';
+    for(let y=0;y<c.height;y+=4){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(c.width,y); ctx.stroke(); }
+    ctx.strokeStyle='rgba(75,227,255,0.9)'; ctx.strokeRect(20,14,c.width-40,c.height-28);
+    ctx.fillStyle='rgba(75,227,255,0.9)'; ctx.font='8px monospace'; ctx.fillText('CAM 04 // OBS', 24, 100);
+  } else if(state==='containment'){
+    ctx.fillStyle='rgba(255,34,51,0.85)'; ctx.font='bold 10px monospace';
+    ctx.fillText('SUBJECT B-001', 10, 18);
+    ctx.font='8px monospace'; ctx.fillText('CONTAINMENT: ACTIVE', 10, 32);
+    ctx.beginPath(); ctx.strokeStyle='rgba(255,34,51,0.8)'; ctx.moveTo(8,70);
+    for(let x=8;x<c.width-8;x+=4){ ctx.lineTo(x, 70+Math.sin(x*0.3)*14*Math.random()); }
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  return tex;
+}
+function makeLabelTexture(text, accent){
+  const c=document.createElement('canvas'); c.width=256; c.height=64;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#060a0d'; ctx.fillRect(0,0,c.width,c.height);
+  ctx.strokeStyle=accent; ctx.lineWidth=2; ctx.strokeRect(3,3,c.width-6,c.height-6);
+  ctx.fillStyle=accent; ctx.font='bold 20px monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(text, c.width/2, c.height/2);
+  return new THREE.CanvasTexture(c);
 }
 
-enterButton.addEventListener(
-    "click",
-    startGame
-);
-
-againButton.addEventListener(
-    "click",
-    () => {
-        location.reload();
-    }
-);
-
-/* =========================================================
-   END GAME
-   ========================================================= */
-
-function endGame() {
-
-    gameStarted = false;
-
-    ending.classList.remove(
-        "hidden"
-    );
-
-    /*
-       Make the Eye extremely bright
-       just before the final cut.
-    */
-
-    if (eyeLight) {
-        eyeLight.intensity = 0;
-    }
-
-    renderer.domElement.style
-        .filter =
-        "brightness(1.35)";
+/* =========================================================================
+   LEVEL BUILDING HELPERS
+========================================================================= */
+function newFloorData(){
+  return { group:new THREE.Group(), colliders:[], interactables:[], lights:[] };
+}
+function addWallSeg(f, minX,maxX,minZ,maxZ, height, material){
+  const w=Math.max(0.01,maxX-minX), d=Math.max(0.01,maxZ-minZ);
+  const meshMat = material || MATS.a_wall;
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, height, d), meshMat);
+  mesh.position.set((minX+maxX)/2, height/2, (minZ+maxZ)/2);
+  floors[f].group.add(mesh);
+  floors[f].colliders.push({minX,maxX,minZ,maxZ});
+}
+function wallX(f, cx, cz, length, thickness, height, material, gapCenter, gapWidth){
+  const x0=cx-length/2, x1=cx+length/2, z0=cz-thickness/2, z1=cz+thickness/2;
+  if(gapWidth){
+    const g0=gapCenter-gapWidth/2, g1=gapCenter+gapWidth/2;
+    if(g0>x0) addWallSeg(f,x0,g0,z0,z1,height,material);
+    if(g1<x1) addWallSeg(f,g1,x1,z0,z1,height,material);
+  } else addWallSeg(f,x0,x1,z0,z1,height,material);
+}
+function wallZ(f, cx, cz, length, thickness, height, material, gapCenter, gapWidth){
+  const z0=cz-length/2, z1=cz+length/2, x0=cx-thickness/2, x1=cx+thickness/2;
+  if(gapWidth){
+    const g0=gapCenter-gapWidth/2, g1=gapCenter+gapWidth/2;
+    if(g0>z0) addWallSeg(f,x0,x1,z0,g0,height,material);
+    if(g1<z1) addWallSeg(f,x0,x1,g1,z1,height,material);
+  } else addWallSeg(f,x0,x1,z0,z1,height,material);
+}
+function addFloorPlane(f, minX,maxX,minZ,maxZ, material){
+  const w=maxX-minX, d=maxZ-minZ;
+  const geo = new THREE.PlaneGeometry(w,d);
+  const m = new THREE.Mesh(geo, material);
+  m.rotation.x = -Math.PI/2;
+  m.position.set((minX+maxX)/2, 0, (minZ+maxZ)/2);
+  m.receiveShadow = true;
+  floors[f].group.add(m);
+}
+function addCeilPlane(f, minX,maxX,minZ,maxZ, material, h){
+  const w=maxX-minX, d=maxZ-minZ;
+  const geo = new THREE.PlaneGeometry(w,d);
+  const m = new THREE.Mesh(geo, material);
+  m.rotation.x = Math.PI/2;
+  m.position.set((minX+maxX)/2, h!==undefined?h:WALL_HEIGHT, (minZ+maxZ)/2);
+  floors[f].group.add(m);
+}
+function addCeilingLight(f, x,z,h, color){
+  const g = new THREE.Group();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(1.1,0.08,0.35), mat({color:0x0d1216, emissive:color, emissiveIntensity:1.2}));
+  box.position.set(x, h-0.06, z);
+  g.add(box);
+  floors[f].group.add(g);
+}
+function addTerminal(f, x,z, rotY, id, label, accentColor, screenState){
+  const g = new THREE.Group();
+  g.position.set(x,0,z); g.rotation.y = rotY;
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.7,1.15,0.35), MATS.terminal);
+  base.position.y = 0.575;
+  g.add(base);
+  const screenGeo = new THREE.PlaneGeometry(0.5,0.34);
+  const screenMat = new THREE.MeshBasicMaterial({ map: makeScreenTexture(screenState||'normal') });
+  const screen = new THREE.Mesh(screenGeo, screenMat);
+  screen.position.set(0, 0.95, 0.18);
+  screen.rotation.x = -0.15;
+  g.add(screen);
+  const labelMat = new THREE.MeshBasicMaterial({ map: makeLabelTexture(label, accentColor) });
+  const labelMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.6,0.15), labelMat);
+  labelMesh.position.set(0, 0.42, 0.19);
+  g.add(labelMesh);
+  const glow = new THREE.PointLight(new THREE.Color(accentColor), 0.5, 3);
+  glow.position.set(0,0.9,0.4);
+  g.add(glow);
+  floors[f].group.add(g);
+  const worldPos = new THREE.Vector3(x, EYE_HEIGHT, z + 0.5*Math.cos(rotY));
+  const interactable = { id, type:'terminal', pos:new THREE.Vector3(x,EYE_HEIGHT,z), radius: INTERACT_DIST, screen, floor:f, label:'ACCESS TERMINAL' };
+  floors[f].interactables.push(interactable);
+  return { group:g, screen };
+}
+function addMonitor(f, x,y,z, rotY, state){
+  const geo = new THREE.PlaneGeometry(0.55,0.4);
+  const m = new THREE.MeshBasicMaterial({ map: makeScreenTexture(state) });
+  const mesh = new THREE.Mesh(geo, m);
+  mesh.position.set(x,y,z); mesh.rotation.y = rotY;
+  floors[f].group.add(mesh);
+  return mesh;
+}
+function addSecurityCamera(f, x,y,z, rotY){
+  const g = new THREE.Group();
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.08,0.08,0.3), MATS.camBody);
+  arm.position.z = -0.1; g.add(arm);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,0.24,10), MATS.camBody);
+  body.rotation.z = Math.PI/2; body.position.z = 0.05; g.add(body);
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.06,10), MATS.camLens);
+  lens.rotation.z = Math.PI/2; lens.position.z = 0.18; g.add(lens);
+  g.position.set(x,y,z); g.rotation.y = rotY;
+  floors[f].group.add(g);
+  secCameras.push(g);
+  return g;
+}
+function addServerRack(f, x,z, rotY){
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.7,2.0,0.6), mat({color:0x1a2128, roughness:0.6, metalness:0.3}));
+  body.position.y = 1.0; g.add(body);
+  for(let i=0;i<6;i++){
+    const led = new THREE.Mesh(new THREE.BoxGeometry(0.5,0.04,0.02), mat({color:0x000, emissive: i%2===0?0x2fd6f2:0x1f8fae, emissiveIntensity:1.0}));
+    led.position.set(0, 0.35+i*0.28, 0.31);
+    g.add(led);
+  }
+  g.position.set(x,0,z); g.rotation.y = rotY;
+  floors[f].group.add(g);
+}
+function addPipe(f, x,z, length, rotY, y){
+  const geo = new THREE.CylinderGeometry(0.06,0.06,length,8);
+  const m = new THREE.Mesh(geo, mat({color:0x3a4046, roughness:0.6, metalness:0.5}));
+  m.rotation.z = Math.PI/2; m.rotation.y = rotY;
+  m.position.set(x, y!==undefined?y:3.6, z);
+  floors[f].group.add(m);
+}
+function addSign(f, x,y,z, rotY, text, color){
+  const m = new THREE.MeshBasicMaterial({ map: makeLabelTexture(text, color) });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.24), m);
+  mesh.position.set(x,y,z); mesh.rotation.y = rotY;
+  floors[f].group.add(mesh);
 }
 
-/* =========================================================
-   INTERACTION HUD
-   ========================================================= */
+/* =========================================================================
+   ELEVATOR
+========================================================================= */
+function addElevator(f, x,z, rotY, destFloor, doorGapAxis){
+  const g = new THREE.Group();
+  g.position.set(x,0,z); g.rotation.y = rotY;
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(2.4,WALL_HEIGHT,0.3), MATS.elevatorFrame);
+  frame.position.set(0,WALL_HEIGHT/2,-1.1); g.add(frame);
+  const interior = new THREE.Mesh(new THREE.BoxGeometry(2.0,2.6,1.6), mat({color:0x11151a, roughness:0.5, metalness:0.4}));
+  interior.position.set(0,1.3,-1.85); g.add(interior);
+  const doorL = new THREE.Mesh(new THREE.BoxGeometry(0.95,2.5,0.08), MATS.elevatorDoor);
+  doorL.position.set(-0.48,1.25,-1.0); g.add(doorL);
+  const doorR = new THREE.Mesh(new THREE.BoxGeometry(0.95,2.5,0.08), MATS.elevatorDoor);
+  doorR.position.set(0.48,1.25,-1.0); g.add(doorR);
+  const indicatorMat = new THREE.MeshBasicMaterial({ map: makeLabelTexture('F0'+(f+1), '#4be3ff') });
+  const indicator = new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.14), indicatorMat);
+  indicator.position.set(0,2.75,-0.98); g.add(indicator);
+  const glow = new THREE.PointLight(0x4be3ff, 0.6, 4);
+  glow.position.set(0,2.0,-1.4); g.add(glow);
+  floors[f].group.add(g);
 
-function updateInteraction() {
-
-    if (!gameStarted) {
-        interactUI.classList.remove(
-            "visible"
-        );
-
-        return;
-    }
-
-    const nearest =
-        getNearestInteractive();
-
-    if (!nearest) {
-
-        interactUI.classList.remove(
-            "visible"
-        );
-
-        return;
-    }
-
-    interactUI.classList.add(
-        "visible"
-    );
-
-    if (
-        nearest.type ===
-        "terminal"
-    ) {
-
-        interactUI.textContent =
-            "[ E ] ACCESS TERMINAL";
-
-    } else if (
-        nearest.type ===
-        "elevator"
-    ) {
-
-        interactUI.textContent =
-            "[ E ] USE ELEVATOR";
-    }
+  floors[f].interactables.push({
+    id:'elevator_'+f, type:'elevator', pos:new THREE.Vector3(x,EYE_HEIGHT,z), radius:INTERACT_DIST+0.6,
+    floor:f, destFloor, label:'USE ELEVATOR'
+  });
 }
 
-/* =========================================================
-   CAMERA
-   ========================================================= */
+/* =========================================================================
+   FLOOR 1 — ARCHIVE
+========================================================================= */
+function buildFloor1(){
+  const f = 0;
+  floors[f] = newFloorData();
+  floors[f].fog = { color:0x92aab5, near:6, far:34 };
 
-function updateCamera() {
+  // Bounding envelope
+  addFloorPlane(f, -12, 10, -36, 10, MATS.a_floor);
+  addCeilPlane(f, -12, 10, -36, 10, MATS.a_ceil);
 
-    camera.position.copy(
-        player.position
-    );
+  // Entry hall
+  wallX(f, -1, 9.6, 12, 0.3, WALL_HEIGHT, MATS.a_wall, 0, 3.2);   // back wall w/ entry gap (decorative)
+  wallZ(f, -6.6, 4, 12, 0.3, WALL_HEIGHT, MATS.a_wall);
+  wallZ(f, 4.6, 4, 12, 0.3, WALL_HEIGHT, MATS.a_wall);
 
-    camera.rotation.order =
-        "YXZ";
+  // Main corridor (west wall x=-2.2, east wall x=2.2) from z=2 down to z=-34
+  wallZ(f, -2.2, -16, 36, 0.3, WALL_HEIGHT, MATS.a_wall, -4, 2.2);   // gap -> Archive Room
+  wallZ(f,  2.2, -16, 36, 0.3, WALL_HEIGHT, MATS.a_wall, -10, 2.2);  // gap -> Server Room
 
-    camera.rotation.y =
-        player.yaw;
+  // Archive Room (west), x -10..-2.2, z -6..-2
+  wallZ(f, -10, -4, 4, 0.3, WALL_HEIGHT, MATS.a_wallDk);
+  wallX(f, -6.1, -2, 7.8, 0.3, WALL_HEIGHT, MATS.a_wallDk);
+  wallX(f, -6.1, -6, 7.8, 0.3, WALL_HEIGHT, MATS.a_wallDk);
+  addServerRack(f, -8.6, -3.2, Math.PI/2);
+  addServerRack(f, -8.6, -4.8, Math.PI/2);
+  addMonitor(f, -3.35, 1.6, -3, -Math.PI/2, 'normal');
+  addSign(f, -3.4, 2.6, -4, -Math.PI/2, 'ARCHIVE ROOM', '#4be3ff');
+  addSecurityCamera(f, -9.5, 3.7, -2.5, Math.PI*0.75);
 
-    camera.rotation.x =
-        player.pitch;
+  // Server Room (east), x 2.2..9, z -12..-6
+  wallZ(f, 9, -9, 6, 0.3, WALL_HEIGHT, MATS.a_wallDk);
+  wallX(f, 5.6, -6, 6.8, 0.3, WALL_HEIGHT, MATS.a_wallDk);
+  wallX(f, 5.6, -12, 6.8, 0.3, WALL_HEIGHT, MATS.a_wallDk);
+  for(let i=0;i<3;i++) addServerRack(f, 4.4+i*1.3, -10.4, 0);
+  addSign(f, 3.35, 2.6, -9, Math.PI/2, 'SERVER BAY', '#4be3ff');
+  addSecurityCamera(f, 8.4, 3.7, -6.6, -Math.PI*0.25);
+
+  // Archive Terminal Room (west), x -10..-2.2, z -20..-14
+  wallZ(f, -10, -17, 6, 0.3, WALL_HEIGHT, MATS.a_wallDk);
+  wallX(f, -6.1, -14, 7.8, 0.3, WALL_HEIGHT, MATS.a_wallDk);
+  wallX(f, -6.1, -20, 7.8, 0.3, WALL_HEIGHT, MATS.a_wallDk);
+  addTerminal(f, -8.8, -17, Math.PI/2, 'archive_terminal', 'ARCHIVE TERMINAL', '#4be3ff', 'normal');
+  addSign(f, -3.4, 2.6, -17, -Math.PI/2, 'ARCHIVE ACCESS', '#4be3ff');
+  addServerRack(f, -8.8, -19, 0);
+
+  // continue corridor west wall to gap for archive-terminal room already placed above at z=-16 zone; add second gap section
+  wallZ(f, -2.2, -30, 4, 0.3, WALL_HEIGHT, MATS.a_wall, -17, 2.2);
+
+  // Elevator alcove at end of corridor
+  wallX(f, 0, -33.4, 4.4, 0.3, WALL_HEIGHT, MATS.a_wallDk);
+  addElevator(f, 0, -32.4, Math.PI, 1);
+  addSign(f, -2.35, 2.6, -30, Math.PI/2, 'ELEVATOR', '#4be3ff');
+
+  // Ceiling lights + décor down the corridor
+  for(let z=4; z>-33; z-=4){ addCeilingLight(f, 0, z, WALL_HEIGHT, 0x9fe8ff); addPipe(f, -2.15, z, 2, 0, 3.9); }
+  addSecurityCamera(f, 1.9, 3.6, 4.5, Math.PI*1.1);
+
+  // Lights
+  const hemi = new THREE.HemisphereLight(0xdfeef5, 0x1a2229, 0.75);
+  scene.add(hemi); floors[f].lights.push(hemi);
+  const spawnLight = new THREE.PointLight(0xbfe9ff, 1.0, 14); spawnLight.position.set(0, 3.6, 6);
+  floors[f].group.add(spawnLight); floors[f].lights.push(spawnLight);
+  for(let z=0; z>-32; z-=8){
+    const pl = new THREE.PointLight(0x9fe0ff, 0.85, 10);
+    pl.position.set(0, 3.7, z);
+    floors[f].group.add(pl); floors[f].lights.push(pl);
+  }
+
+  floors[f].spawn = { x:0, z:6, yaw:Math.PI };
+  scene.add(floors[f].group);
 }
 
-/* =========================================================
-   EYE ANIMATION
-   ========================================================= */
+/* =========================================================================
+   FLOOR 2 — OBSERVATION
+========================================================================= */
+function buildFloor2(){
+  const f = 1;
+  floors[f] = newFloorData();
+  floors[f].fog = { color:0x0e0f1a, near:4, far:26 };
 
-function updateEye(
-    time
-) {
+  addFloorPlane(f, -11, 9, -30, 8, MATS.o_floor);
+  addCeilPlane(f, -11, 9, -30, 8, MATS.o_ceil);
 
-    if (!eyeMesh) {
-        return;
-    }
+  // Elevator entry alcove (matches floor1 elevator exit)
+  wallX(f, 0, 6.6, 4.4, 0.3, WALL_HEIGHT, MATS.o_wallDk);
+  addElevator(f, 0, 5.6, 0, 0);       // back down to floor1
+  addSign(f, 2.35, 2.6, 3, -Math.PI/2, 'OBSERVATION DECK', '#8a5cff');
 
-    /*
-       Subtle floating motion
-    */
+  // Corridor
+  wallZ(f, -2.2, -12, 34, 0.3, WALL_HEIGHT, MATS.o_wall, -6, 2.2);  // gap -> Observation room
+  wallZ(f,  2.2, -12, 34, 0.3, WALL_HEIGHT, MATS.o_wall, -14, 2.2); // gap -> Power terminal room
 
-    eyeMesh.position.y +=
-        Math.sin(
-            time * .001
-        ) * .001;
+  // Observation chamber (west) x -11..-2.2 z -3..-9  — glass wall facing corridor removed conceptually via wall material swap
+  wallZ(f, -11, -6, 6, 0.3, WALL_HEIGHT, MATS.o_wallDk);
+  wallX(f, -6.6, -3, 8.8, 0.3, WALL_HEIGHT, MATS.o_wallDk);
+  wallX(f, -6.6, -9, 8.8, 0.3, WALL_HEIGHT, MATS.o_wallDk);
+  const glassPane = new THREE.Mesh(new THREE.PlaneGeometry(4,2.4), MATS.o_glass);
+  glassPane.position.set(-3.5, 1.5, -6); glassPane.rotation.y = Math.PI/2;
+  floors[f].group.add(glassPane);
+  addMonitor(f, -8.9, 1.7, -4.2, Math.PI/2, 'observation');
+  addMonitor(f, -8.9, 1.7, -7.6, Math.PI/2, 'observation');
+  addSign(f, -3.45, 2.6, -6, -Math.PI/2, 'OBSERVATION CHAMBER', '#8a5cff');
+  addSecurityCamera(f, -10, 3.7, -3.6, Math.PI*0.6);
 
-    /*
-       Eye follows player
-    */
+  // Power terminal room (east) x 2.2..9 z -11..-17
+  wallZ(f, 9, -14, 6, 0.3, WALL_HEIGHT, MATS.o_wallDk);
+  wallX(f, 5.6, -11, 6.8, 0.3, WALL_HEIGHT, MATS.o_wallDk);
+  wallX(f, 5.6, -17, 6.8, 0.3, WALL_HEIGHT, MATS.o_wallDk);
+  addTerminal(f, 8.7, -14, -Math.PI/2, 'power_terminal', 'POWER TERMINAL', '#ff2f47', 'warning');
+  addSign(f, 3.35, 2.6, -14, Math.PI/2, 'POWER RELAY', '#ff2f47');
+  addServerRack(f, 8.5, -12, 0);
+  addServerRack(f, 8.5, -16, 0);
 
-    const target =
-        new THREE.Vector3(
-            player.position.x,
-            eyeMesh.position.y,
-            player.position.z
-        );
+  // continued corridor toward elevator to floor3
+  wallZ(f, -2.2, -25, 6, 0.3, WALL_HEIGHT, MATS.o_wall, -14, 2.2);
+  wallX(f, 0, -27.4, 4.4, 0.3, WALL_HEIGHT, MATS.o_wallDk);
+  addElevator(f, 0, -26.4, Math.PI, 2);
+  addSign(f, -2.35, 2.6, -24, Math.PI/2, 'DOWN // CONTAINMENT', '#8a5cff');
 
-    eyeMesh.lookAt(
-        target
-    );
+  // decor
+  for(let z=3; z>-27; z-=4){ addCeilingLight(f, 0, z, WALL_HEIGHT, 0x8a5cff); }
+  addPipe(f, -2.15, -2, 2.5, 0, 3.9);
+  addPipe(f, 2.15, -19, 3, 0, 3.9);
+  addSecurityCamera(f, 1.9, 3.6, -22, Math.PI*1.15);
 
-    /*
-       Before the final release,
-       keep it restrained.
-    */
+  // Lights: dark, purple/blue + red warning flicker
+  const ambient = new THREE.AmbientLight(0x1b1f33, 0.55);
+  scene.add(ambient); floors[f].lights.push(ambient);
+  const purple = new THREE.PointLight(0x8a5cff, 0.9, 14); purple.position.set(0,3.6,-4);
+  floors[f].group.add(purple); floors[f].lights.push(purple);
+  const purple2 = new THREE.PointLight(0x6f7dff, 0.8, 12); purple2.position.set(0,3.6,-18);
+  floors[f].group.add(purple2); floors[f].lights.push(purple2);
+  const redWarn = new THREE.PointLight(0xff2f47, 0.0, 10); redWarn.position.set(0,3.6,-11);
+  floors[f].group.add(redWarn); floors[f].lights.push(redWarn);
+  flickerLights.push(redWarn);
 
-    if (
-        !released
-    ) {
-
-        eyeMesh.rotation.z =
-            Math.sin(
-                time * .0008
-            ) * .04;
-
-    } else {
-
-        eyeMesh.rotation.z +=
-            .003;
-    }
-
-    if (eyeLight) {
-
-        eyeLight.intensity =
-            3 +
-            Math.sin(
-                time * .004
-            ) * 1.4;
-    }
+  floors[f].spawn = { x:0, z:4, yaw:Math.PI };
+  scene.add(floors[f].group);
 }
 
-/* =========================================================
-   PARTICLE MOTION
-   ========================================================= */
+/* =========================================================================
+   FLOOR 3 — CONTAINMENT
+========================================================================= */
+function buildFloor3(){
+  const f = 2;
+  floors[f] = newFloorData();
+  floors[f].fog = { color:0x030304, near:3, far:22 };
 
-function updateParticles(
-    time
-) {
+  addFloorPlane(f, -11, 11, -30, 8, MATS.c_floor);
+  addCeilPlane(f, -11, 11, -30, 8, MATS.c_ceil);
 
-    particles.rotation.y =
-        time * .00001;
+  // Elevator entry
+  wallX(f, 0, 6.6, 4.4, 0.3, WALL_HEIGHT, MATS.c_wallDk);
+  addElevator(f, 0, 5.6, 0, 1);
+  addSign(f, 2.35, 2.6, 3, -Math.PI/2, 'CONTAINMENT LEVEL', '#ff2233');
 
-    particles.position.y =
-        Math.sin(
-            time * .0002
-        ) * .25;
+  // Corridor
+  wallZ(f, -2.2, -12, 34, 0.3, WALL_HEIGHT, MATS.c_wall, -6, 2.2);   // gap -> Subject report room
+  wallZ(f,  2.2, -12, 34, 0.3, WALL_HEIGHT, MATS.c_wall);
+
+  // Subject Report Room (west) x -11..-2.2 z -3..-9
+  wallZ(f, -11, -6, 6, 0.3, WALL_HEIGHT, MATS.c_wallDk);
+  wallX(f, -6.6, -3, 8.8, 0.3, WALL_HEIGHT, MATS.c_wallDk);
+  wallX(f, -6.6, -9, 8.8, 0.3, WALL_HEIGHT, MATS.c_wallDk);
+  addTerminal(f, -8.8, -6, Math.PI/2, 'subject_report', 'SUBJECT REPORT', '#ff2233', 'containment');
+  addSign(f, -3.45, 2.6, -6, -Math.PI/2, 'RECORDS // B-001', '#ff2233');
+  addMonitor(f, -3.35, 1.7, -3.6, -Math.PI/2, 'containment');
+  addSecurityCamera(f, -10, 3.7, -3.5, Math.PI*0.6);
+
+  // Corridor continues to Containment Chamber
+  wallX(f, 0, -13, 4.4, 0.3, WALL_HEIGHT, MATS.c_wallDk, 0, 2.6); // threshold into chamber
+
+  // Containment Chamber — large octagon-ish room built from axis walls
+  const chMinX=-9, chMaxX=9, chMinZ=-30, chMaxZ=-13;
+  addFloorPlane(f, chMinX, chMaxX, chMinZ, chMaxZ, MATS.c_floor);
+  addCeilPlane(f, chMinX, chMaxX, chMinZ, chMaxZ, MATS.c_ceil, WALL_HEIGHT+1.4);
+  wallZ(f, chMinX, (chMinZ+chMaxZ)/2, chMaxZ-chMinZ, 0.3, WALL_HEIGHT+1.4, MATS.c_wall);
+  wallZ(f, chMaxX, (chMinZ+chMaxZ)/2, chMaxZ-chMinZ, 0.3, WALL_HEIGHT+1.4, MATS.c_wall);
+  wallX(f, 0, chMinZ, chMaxX-chMinX, 0.3, WALL_HEIGHT+1.4, MATS.c_wall);
+  wallX(f, 0, chMaxZ, chMaxX-chMinX, 0.3, WALL_HEIGHT+1.4, MATS.c_wall, 0, 2.6);
+
+  // Containment ring machinery on floor around the Eye
+  for(let i=0;i<8;i++){
+    const ang = (i/8)*Math.PI*2;
+    const px = Math.cos(ang)*4.6, pz = -21.5 + Math.sin(ang)*4.6;
+    const strut = new THREE.Mesh(new THREE.BoxGeometry(0.35,3.2,0.35), MATS.c_metal);
+    strut.position.set(px, 1.6, pz);
+    floors[f].group.add(strut);
+    const light = new THREE.PointLight(0xff2233, 0.35, 5);
+    light.position.set(px, 2.4, pz);
+    floors[f].group.add(light); floors[f].lights.push(light);
+  }
+  // hanging cables
+  for(let i=0;i<6;i++){
+    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,2.2,6), mat({color:0x181818, roughness:0.7}));
+    cable.position.set(-6+Math.random()*12, WALL_HEIGHT-0.5, chMinZ+2+Math.random()*(chMaxZ-chMinZ-4));
+    floors[f].group.add(cable);
+  }
+  addSign(f, 0, 3.2, chMaxZ-0.2, Math.PI, 'CONTAINMENT CORE', '#ff2233');
+  addSecurityCamera(f, -8, 4.6, -14.2, Math.PI*0.8);
+  addSecurityCamera(f, 8, 4.6, -14.2, -Math.PI*0.8);
+
+  // Release terminal at far end of chamber
+  addTerminal(f, 0, chMinZ+2, 0, 'release_terminal', 'RELEASE TERMINAL', '#ff2233', 'containment');
+
+  // The Eye — suspended center of chamber
+  buildEye(f, new THREE.Vector3(0, 2.6, -21.5));
+
+  // Lights: near-black with strong red containment glow + white Eye light
+  const dim = new THREE.AmbientLight(0x0a0a0d, 0.5);
+  scene.add(dim); floors[f].lights.push(dim);
+  const redMain = new THREE.PointLight(0xff2233, 1.1, 20); redMain.position.set(0, 4.5, -21.5);
+  floors[f].group.add(redMain); floors[f].lights.push(redMain);
+  const corridorRed = new THREE.PointLight(0xff2233, 0.5, 10); corridorRed.position.set(0,3.6,-4);
+  floors[f].group.add(corridorRed); floors[f].lights.push(corridorRed);
+  for(let z=3; z>-11; z-=5){ addCeilingLight(f, 0, z, WALL_HEIGHT, 0xff3b4e); }
+
+  floors[f].spawn = { x:0, z:4, yaw:Math.PI };
+  scene.add(floors[f].group);
 }
 
-/* =========================================================
-   LOOP
-   ========================================================= */
+/* =========================================================================
+   THE EYE
+========================================================================= */
+function buildEye(f, position){
+  const g = new THREE.Group();
+  g.position.copy(position);
+  g.userData.baseY = position.y;
 
-const clock =
-    new THREE.Clock();
+  const eyeball = new THREE.Mesh(
+    new THREE.SphereGeometry(1.35,32,32),
+    mat({color:0xf3f6f7, emissive:0xffffff, emissiveIntensity:0.22, roughness:0.35})
+  );
+  g.add(eyeball);
 
-function animate(
-    time
-) {
+  const iris = new THREE.Mesh(
+    new THREE.CircleGeometry(0.72,32),
+    new THREE.MeshStandardMaterial({color:0xff2b3d, emissive:0xff2b3d, emissiveIntensity:0.85, side:THREE.DoubleSide})
+  );
+  iris.position.z = 1.3; g.add(iris);
 
-    requestAnimationFrame(
-        animate
+  const pupil = new THREE.Mesh(
+    new THREE.CircleGeometry(0.26,32),
+    new THREE.MeshBasicMaterial({color:0x050505, side:THREE.DoubleSide})
+  );
+  pupil.position.z = 1.31; g.add(pupil);
+
+  for(let i=0;i<3;i++){
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(2.0+i*0.55, 0.028, 8, 48),
+      new THREE.MeshStandardMaterial({color:0xff3344, emissive:0xff3344, emissiveIntensity:0.55, roughness:0.5})
     );
+    ring.rotation.x = Math.PI/2 + i*0.35;
+    ring.userData.spin = 0.12 + i*0.06;
+    g.add(ring);
+    eyeRings.push(ring);
+  }
 
-    const delta =
-        Math.min(
-            clock.getDelta(),
-            .05
-        );
+  const glow = new THREE.PointLight(0xff3344, 1.1, 13);
+  g.add(glow);
+  eyeLight = glow;
 
-    if (gameStarted) {
-
-        updateMovement(
-            delta
-        );
-
-        updateCamera();
-
-        updateInteraction();
-
-    }
-
-    updateEye(
-        time
-    );
-
-    updateParticles(
-        time
-    );
-
-    renderer.render(
-        scene,
-        camera
-    );
+  floors[f].group.add(g);
+  eyeGroup = g;
 }
 
-animate(
-    performance.now()
-);
+/* =========================================================================
+   SCENE / RENDERER INIT
+========================================================================= */
+function initThree(){
+  const canvas = document.getElementById('gameCanvas');
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(72, window.innerWidth/window.innerHeight, 0.1, 200);
+  camera.rotation.order = 'YXZ';
+  renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = false;
+  scene.fog = new THREE.Fog(0x92aab5, 6, 34);
 
-/* =========================================================
-   RESIZE
-   ========================================================= */
+  buildFloor1();
+  buildFloor2();
+  buildFloor3();
 
-window.addEventListener(
-    "resize",
-    () => {
+  floors[1].group.visible = false;
+  floors[2].group.visible = false;
 
-        camera.aspect =
-            window.innerWidth /
-            window.innerHeight;
+  player.x = floors[0].spawn.x;
+  player.z = floors[0].spawn.z;
+  player.yaw = floors[0].spawn.yaw;
+  player.floor = 0;
+  applyFogForFloor(0);
 
-        camera.updateProjectionMatrix();
+  window.addEventListener('resize', onResize);
+}
+function onResize(){
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+function applyFogForFloor(idx){
+  const fd = floors[idx].fog;
+  scene.fog.color.setHex(fd.color);
+  scene.fog.near = fd.near;
+  scene.fog.far = fd.far;
+  document.body.style.background = '#' + fd.color.toString(16).padStart(6,'0');
+}
 
-        renderer.setSize(
-            window.innerWidth,
-            window.innerHeight
-        );
+/* =========================================================================
+   INPUT — DESKTOP
+========================================================================= */
+function setupDesktopInput(){
+  window.addEventListener('keydown', e=>{ keys[e.code]=true; if(e.code==='KeyE') tryInteract(); });
+  window.addEventListener('keyup', e=>{ keys[e.code]=false; });
 
-        renderer.setPixelRatio(
-            Math.min(
-                window.devicePixelRatio,
-                2
-            )
-        );
-
+  const canvas = document.getElementById('gameCanvas');
+  canvas.addEventListener('click', ()=>{
+    if(!isTouchDevice && gameStarted && !pointerLocked){
+      canvas.requestPointerLock = canvas.requestPointerLock || canvas.mozRequestPointerLock;
+      try{ canvas.requestPointerLock(); }catch(e){}
     }
-);
+  });
+  document.addEventListener('pointerlockchange', ()=>{
+    pointerLocked = document.pointerLockElement === canvas;
+  });
+  document.addEventListener('mousemove', e=>{
+    if(!pointerLocked || !gameStarted) return;
+    player.yaw   -= e.movementX * 0.0022;
+    player.pitch -= e.movementY * 0.0022;
+    clampPitch();
+  });
+}
+function clampPitch(){
+  const lim = Math.PI/2 - 0.08;
+  if(player.pitch > lim) player.pitch = lim;
+  if(player.pitch < -lim) player.pitch = -lim;
+}
 
-/* =========================================================
-   BUILD WORLD
-   ========================================================= */
+/* =========================================================================
+   INPUT — MOBILE (independent pointer IDs)
+========================================================================= */
+function setupMobileInput(){
+  document.getElementById('mobileControls').style.display = 'block';
 
-buildFloor1();
-buildFloor2();
-buildFloor3();
+  const joyZone = document.getElementById('joystickZone');
+  const joyKnob = document.getElementById('joystickKnob');
+  const lookZone = document.getElementById('lookZone');
+  const eBtn = document.getElementById('eBtnZone');
+  const JOY_RADIUS = 60;
+  const DEAD_ZONE = 0.1;
 
-/* =========================================================
-   INITIAL POSITION
-   ========================================================= */
+  joyZone.addEventListener('pointerdown', e=>{
+    if(joy.id !== null) return;
+    joy.id = e.pointerId; joy.active = true;
+    const r = joyZone.getBoundingClientRect();
+    joy.baseX = r.left + r.width/2; joy.baseY = r.top + r.height/2;
+    updateJoystick(e.clientX, e.clientY);
+    joyZone.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  }, {passive:false});
+  joyZone.addEventListener('pointermove', e=>{
+    if(e.pointerId !== joy.id) return;
+    updateJoystick(e.clientX, e.clientY);
+    e.preventDefault();
+  }, {passive:false});
+  function endJoy(e){
+    if(e.pointerId !== joy.id) return;
+    joy.id = null; joy.active = false; joy.x = 0; joy.y = 0;
+    joyKnob.style.transform = 'translate(0px,0px)';
+  }
+  joyZone.addEventListener('pointerup', endJoy);
+  joyZone.addEventListener('pointercancel', endJoy);
+  function updateJoystick(cx, cy){
+    let dx = cx - joy.baseX, dy = cy - joy.baseY;
+    const dist = Math.min(Math.hypot(dx,dy), JOY_RADIUS);
+    const ang = Math.atan2(dy,dx);
+    const kx = Math.cos(ang)*dist, ky = Math.sin(ang)*dist;
+    joyKnob.style.transform = `translate(${kx}px,${ky}px)`;
+    let nx = kx / JOY_RADIUS, ny = ky / JOY_RADIUS;
+    if(Math.hypot(nx,ny) < DEAD_ZONE){ nx = 0; ny = 0; }
+    joy.x = nx; joy.y = ny;
+  }
 
-player.position.copy(
-    FLOORS[1].spawn
-);
+  lookZone.addEventListener('pointerdown', e=>{
+    if(look.id !== null) return;
+    look.id = e.pointerId; look.active = true;
+    look.lastX = e.clientX; look.lastY = e.clientY;
+    lookZone.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  }, {passive:false});
+  lookZone.addEventListener('pointermove', e=>{
+    if(e.pointerId !== look.id) return;
+    const dx = e.clientX - look.lastX, dy = e.clientY - look.lastY;
+    look.lastX = e.clientX; look.lastY = e.clientY;
+    player.yaw   -= dx * 0.0032;
+    player.pitch -= dy * 0.0032;
+    clampPitch();
+    e.preventDefault();
+  }, {passive:false});
+  function endLook(e){
+    if(e.pointerId !== look.id) return;
+    look.id = null; look.active = false;
+  }
+  lookZone.addEventListener('pointerup', endLook);
+  lookZone.addEventListener('pointercancel', endLook);
 
-player.yaw = 0;
+  eBtn.addEventListener('pointerdown', e=>{
+    eBtn.classList.add('active');
+    tryInteract();
+    e.preventDefault(); e.stopPropagation();
+  }, {passive:false});
+  eBtn.addEventListener('pointerup', ()=> eBtn.classList.remove('active'));
+  eBtn.addEventListener('pointercancel', ()=> eBtn.classList.remove('active'));
+}
 
-camera.position.copy(
-    player.position
-);
+/* =========================================================================
+   MOVEMENT + COLLISION
+========================================================================= */
+function updatePlayer(dt){
+  let forwardInput = 0, strafeInput = 0;
+  if(joy.active){
+    forwardInput = -joy.y;
+    strafeInput = joy.x;
+  } else {
+    forwardInput = (keys['KeyW']?1:0) - (keys['KeyS']?1:0);
+    strafeInput  = (keys['KeyD']?1:0) - (keys['KeyA']?1:0);
+  }
+  if(keys['ArrowLeft'])  player.yaw += 1.6*dt;
+  if(keys['ArrowRight']) player.yaw -= 1.6*dt;
 
+  let mag = Math.hypot(forwardInput, strafeInput);
+  if(mag > 1){ forwardInput/=mag; strafeInput/=mag; }
+
+  if(forwardInput !== 0 || strafeInput !== 0){
+    const fwdX = -Math.sin(player.yaw), fwdZ = -Math.cos(player.yaw);
+    const rightX = Math.cos(player.yaw), rightZ = -Math.sin(player.yaw);
+    let mx = (fwdX*forwardInput + rightX*strafeInput);
+    let mz = (fwdZ*forwardInput + rightZ*strafeInput);
+    const mlen = Math.hypot(mx,mz);
+    if(mlen > 0){ mx/=mlen; mz/=mlen; }
+    const speed = MOVE_SPEED * Math.min(1, Math.hypot(forwardInput,strafeInput));
+    let nx = player.x + mx*speed*dt;
+    let nz = player.z + mz*speed*dt;
+    const resolved = resolveCollision(nx, nz, floors[player.floor].colliders);
+    player.x = resolved.x; player.z = resolved.z;
+  }
+
+  camera.position.set(player.x, FLOOR_Y[player.floor] + EYE_HEIGHT, player.z);
+  camera.rotation.y = player.yaw;
+  camera.rotation.x = player.pitch;
+}
+function resolveCollision(px, pz, colliders){
+  let x = px, z = pz;
+  for(let pass=0; pass<2; pass++){
+    for(let i=0;i<colliders.length;i++){
+      const c = colliders[i];
+      const cx = Math.max(c.minX, Math.min(x, c.maxX));
+      const cz = Math.max(c.minZ, Math.min(z, c.maxZ));
+      const dx = x - cx, dz = z - cz;
+      const distSq = dx*dx + dz*dz;
+      if(distSq < PLAYER_RADIUS*PLAYER_RADIUS){
+        const dist = Math.sqrt(distSq) || 0.0001;
+        const overlap = PLAYER_RADIUS - dist;
+        x += (dx/dist) * overlap;
+        z += (dz/dist) * overlap;
+      }
+    }
+  }
+  return {x,z};
+}
+
+/* =========================================================================
+   INTERACTION SYSTEM
+========================================================================= */
+function updateInteraction(){
+  const list = floors[player.floor].interactables;
+  let best = null, bestDist = Infinity;
+  for(let i=0;i<list.length;i++){
+    const it = list[i];
+    const dx = player.x - it.pos.x, dz = player.z - it.pos.z;
+    const d = Math.hypot(dx,dz);
+    if(d <= it.radius && d < bestDist){ bestDist = d; best = it; }
+  }
+  currentInteractable = best;
+  const promptBar = document.getElementById('promptBar');
+  if(best){
+    promptBar.innerHTML = (isTouchDevice ? 'TAP <b>E</b> — ' : 'PRESS <b>E</b> — ') + best.label;
+    promptBar.classList.add('show');
+  } else {
+    promptBar.classList.remove('show');
+  }
+}
+function tryInteract(){
+  if(!gameStarted || !currentInteractable) return;
+  const it = currentInteractable;
+  if(it.type === 'terminal') handleTerminal(it);
+  else if(it.type === 'elevator') handleElevator(it);
+}
+
+/* =========================================================================
+   STORY / MESSAGE SYSTEM
+========================================================================= */
+function setObjective(text){ document.getElementById('objectiveText').textContent = text; }
+function setSignal(state){
+  const el = document.getElementById('hudSignal');
+  el.textContent = state;
+  el.classList.toggle('signal-unstable', state !== 'STABLE');
+}
+function setFloorLabel(name){ document.getElementById('hudFloor').textContent = name; }
+
+function showMessageSequence(lines, opts, onDone){
+  opts = opts || {};
+  const box = document.getElementById('msgBox');
+  let i = 0;
+  msgQueueBusy = true;
+  function next(){
+    if(i >= lines.length){
+      box.classList.remove('show');
+      msgQueueBusy = false;
+      if(onDone) onDone();
+      return;
+    }
+    const entry = lines[i++];
+    const text = typeof entry === 'string' ? entry : entry.text;
+    const isEye = typeof entry === 'object' && entry.eye;
+    box.innerHTML = `<div class="line${isEye?' eye':''}">${text}</div>`;
+    box.classList.add('show');
+    const hold = (typeof entry === 'object' && entry.hold) || 2200;
+    setTimeout(()=>{ box.classList.remove('show'); setTimeout(next, 350); }, hold);
+  }
+  next();
+}
+
+function handleTerminal(it){
+  AudioSystem.play('sfx_terminal');
+  switch(it.id){
+    case 'archive_terminal':
+      if(storyStep < 2){
+        showMessageSequence([
+          'ARCHIVE ACCESS GRANTED.',
+          {text:'SUBJECT B-001 // CONTAINMENT STATUS: ACTIVE.', hold:2600}
+        ], null, ()=>{
+          storyStep = 2;
+          elevatorUnlocked[1] = true;
+          setObjective('TAKE THE ELEVATOR TO FLOOR 02');
+        });
+      } else {
+        showMessageSequence(['ARCHIVE ACCESS GRANTED.']);
+      }
+      break;
+
+    case 'power_terminal':
+      if(storyStep === 2){
+        showMessageSequence(['OBSERVATION SYSTEM RESTORED.'], null, ()=>{
+          setSignal('UNSTABLE');
+          document.getElementById('objectiveText').textContent = 'RESTORE OBSERVATION POWER';
+          setTimeout(()=>{
+            showMessageSequence([{text:'UNKNOWN SIGNAL:', hold:1600}, {text:'I CAN SEE YOU.', hold:2400}], null, ()=>{
+              storyStep = 3;
+              elevatorUnlocked[2] = true;
+              setObjective('FIND THE SUBJECT REPORT');
+            });
+          }, 900);
+        });
+      } else if(storyStep > 2){
+        showMessageSequence(['OBSERVATION SYSTEM RESTORED.']);
+      }
+      break;
+
+    case 'subject_report':
+      if(storyStep === 3){
+        showMessageSequence([
+          'B-001 WAS NEVER THE THREAT.',
+          {text:'THE SUBJECT HAS BEEN CONTAINED FOR 417 DAYS.', hold:2600},
+          {text:'MANUAL RELEASE IS POSSIBLE.', hold:2400}
+        ], null, ()=>{
+          storyStep = 4;
+          setObjective('FIND THE MANUAL RELEASE');
+        });
+      } else if(storyStep > 3){
+        showMessageSequence(['B-001 WAS NEVER THE THREAT.']);
+      }
+      break;
+
+    case 'release_terminal':
+      if(storyStep === 4){
+        showMessageSequence(['MANUAL RELEASE ENABLED.'], null, ()=>{
+          setTimeout(()=>{
+            AudioSystem.play('voice_eye');
+            showMessageSequence([
+              {text:'THE EYE:', hold:1200, eye:true},
+              {text:'YOU FOUND ME.', hold:2200, eye:true},
+              {text:'THEY TOLD YOU I WAS THE MONSTER.', hold:2600, eye:true},
+              {text:'THEY NEVER TOLD YOU I WAS A PRISONER.', hold:3000, eye:true}
+            ], null, ()=>{
+              storyStep = 5;
+              setObjective('INTERACT WITH THE RELEASE TERMINAL AGAIN');
+            });
+          }, 700);
+        });
+      } else if(storyStep === 5){
+        finalRelease();
+      }
+      break;
+  }
+}
+function finalRelease(){
+  storyStep = 6;
+  eyeReleased = true;
+  AudioSystem.play('sfx_release');
+  AudioSystem.play('sfx_alarm');
+  setSignal('CRITICAL');
+  showMessageSequence([
+    'MANUAL RELEASE ACCEPTED.',
+    {text:'CONTAINMENT SYSTEM POWERING DOWN.', hold:2400}
+  ], null, ()=>{
+    setTimeout(()=>{
+      showMessageSequence([
+        {text:'THE EYE:', hold:1100, eye:true},
+        {text:'YOU DID IT.', hold:2000, eye:true},
+        {text:'NOW RUN.', hold:1800, eye:true},
+        {text:'I\u2019LL SEE YOU ON THE OTHER SIDE.', hold:2600, eye:true}
+      ], null, ()=>{
+        setTimeout(()=> triggerEnding(), 1200);
+      });
+    }, 600);
+  });
+}
+function handleElevator(it){
+  const dest = it.destFloor;
+  if(!elevatorUnlocked[dest]){
+    showMessageSequence(['ELEVATOR LOCKED.']);
+    return;
+  }
+  AudioSystem.play('sfx_elevator');
+  fadeTransition(()=>{
+    player.floor = dest;
+    floors[0].group.visible = dest===0;
+    floors[1].group.visible = dest===1;
+    floors[2].group.visible = dest===2;
+    const sp = floors[dest].spawn;
+    player.x = sp.x; player.z = sp.z; player.yaw = sp.yaw; player.pitch = 0;
+    applyFogForFloor(dest);
+    setFloorLabel(['ARCHIVE','OBSERVATION','CONTAINMENT'][dest]);
+    if(dest===1) AudioSystem.play('ambience_observation');
+    if(dest===2) AudioSystem.play('ambience_containment');
+  });
+}
+function fadeTransition(mid){
+  const fade = document.getElementById('fade');
+  fading = true;
+  fade.classList.add('on');
+  setTimeout(()=>{
+    mid();
+    setTimeout(()=>{ fade.classList.remove('on'); fading=false; }, 120);
+  }, 620);
+}
+function triggerEnding(){
+  fadeTransition(()=>{
+    document.getElementById('hud').style.display = 'none';
+    document.getElementById('mobileControls').style.display = 'none';
+    document.getElementById('endingScreen').style.display = 'flex';
+    if(document.pointerLockElement) document.exitPointerLock();
+  });
+}
+
+/* =========================================================================
+   ANIMATION LOOP
+========================================================================= */
+function animateEye(t, dt){
+  if(!eyeGroup) return;
+  eyeGroup.position.y = eyeGroup.userData.baseY + Math.sin(t*0.6)*0.28;
+  eyeRings.forEach(r=>{ r.rotation.z += r.userData.spin*dt; });
+
+  const targetFloor = 2;
+  if(player.floor === targetFloor){
+    const dx = player.x - eyeGroup.position.x;
+    const dz = (player.z) - eyeGroup.position.z;
+    const targetYaw = Math.atan2(dx, dz);
+    let diff = targetYaw - eyeGroup.rotation.y;
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    eyeGroup.rotation.y += diff * Math.min(1, dt*1.5);
+  }
+
+  if(eyeReleased){
+    eyeLight.intensity = 1.6 + Math.sin(t*2)*0.3;
+    eyeLight.color.setHex(0xffffff);
+  } else {
+    eyeLight.intensity = 1.0 + Math.sin(t*1.2)*0.15;
+  }
+}
+function animateCameras(t){
+  secCameras.forEach((cam,i)=>{
+    cam.rotation.y += Math.sin(t*0.4 + i)*0.002;
+  });
+}
+function animateFlicker(t){
+  flickerLights.forEach(l=>{
+    l.intensity = (Math.sin(t*7)>0.2 && storyStep>=3) ? 0.9 : 0.0;
+  });
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+  if(gameStarted && !fading){
+    updatePlayer(dt);
+    updateInteraction();
+  }
+  animateEye(t, dt);
+  animateCameras(t);
+  animateFlicker(t);
+  renderer.render(scene, camera);
+}
+
+/* =========================================================================
+   BOOT
+========================================================================= */
+function startGame(){
+  if(gameStarted) return;
+  gameStarted = true;
+  document.getElementById('introScreen').style.display = 'none';
+  document.getElementById('hud').style.display = 'block';
+  AudioSystem.play('ambience_archive');
+
+  const el = document.documentElement;
+  try{
+    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+    if(req) req.call(el).catch(()=>{});
+  }catch(e){}
+
+  if(!isTouchDevice){
+    const canvas = document.getElementById('gameCanvas');
+    canvas.requestPointerLock = canvas.requestPointerLock || canvas.mozRequestPointerLock;
+    try{ canvas.requestPointerLock(); }catch(e){}
+  }
+}
+
+window.addEventListener('DOMContentLoaded', ()=>{
+  initThree();
+  clock = new THREE.Clock();
+  setupDesktopInput();
+  if(isTouchDevice) setupMobileInput();
+
+  document.getElementById('enterBtn').addEventListener('click', startGame);
+  document.getElementById('restartBtn').addEventListener('click', ()=>{ window.location.reload(); });
+
+  camera.position.set(player.x, EYE_HEIGHT, player.z);
+  camera.rotation.y = player.yaw;
+
+  animate();
+});
+
+})();
 </script>
-
 </body>
-  </html>
+</html>
