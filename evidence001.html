@@ -109,7 +109,7 @@ width:100%;
 </p>
 
 <p>
-<b>Evidence Type:</b> Personal Letter
+<b>Evidence Type:</b> Recovered Note
 </p>
 
 <p>
@@ -130,9 +130,8 @@ the subject's archived materials.
 
 
 <p>
-The author did not write names directly.
-Instead, a poem was used to protect the identities
-of two important people connected to Subject B-001.
+The author concealed a two-part access phrase inside a short poem.
+Recover the phrase to authenticate this document.
 </p>
 
 
@@ -140,20 +139,14 @@ of two important people connected to Subject B-001.
 <div class="letter">
 
 
-"Two little stars that brighten the night,<br>
-Two quiet flames that give me light.<br><br>
+"Two words define the hidden plan,<br>
+A coded phrase made by its hand.<br><br>
 
-One carries dreams with curious eyes,<br>
-One brings laughter beneath the skies.<br><br>
+The first word marks the darkest shade,<br>
+The second is the flower in the file's name.<br><br>
 
-Different paths, but a single thread,<br>
-Two precious names inside my head.<br><br>
-
-I never needed treasure or gold,<br>
-For their stories are worth more than anything told.<br><br>
-
-If you seek the key that I concealed,<br>
-Look for the names my heart revealed."
+Join the words and test the key,<br>
+The archive will reveal what you must see."
 
 
 
@@ -167,21 +160,20 @@ Look for the names my heart revealed."
 
 
 <p>
-The password is not a date.
+The password is a two-word phrase.
 </p>
 
 <p>
-It is not a location.
+The first word is a colour associated with darkness.
 </p>
 
 <p>
-It is hidden in the two people
-the letter was written for.
+The second word is the name of the agency's central symbol.
 </p>
 
 
 <p>
-<b>Password format:</b> Combine both names together.
+<b>Password format:</b> Enter both words with a space between them.
 </p>
 
 
@@ -234,7 +226,7 @@ let answer=document
 
 
 
-if(answer==="DIYONMATTEO"){
+if(answer==="BLACKIRIS"){
 localStorage.setItem("evidence001Unlocked","true");
 localStorage.setItem("witnessUnlocked","true");
 
@@ -243,7 +235,7 @@ document.getElementById("result").style.color="#7CFC00";
 
 document.getElementById("result").innerHTML=
 
-"ACCESS GRANTED<br><br>Letter authenticated.<br>Two identities confirmed.<br>New evidence unlocked.";
+"ACCESS GRANTED<br><br>Letter authenticated.<br>Access phrase confirmed.<br>New evidence unlocked.";
 
 
 document.getElementById("next").style.display="block";
@@ -259,7 +251,7 @@ document.getElementById("result").style.color="red";
 
 document.getElementById("result").innerHTML=
 
-"ACCESS DENIED<br>The hidden identities do not match.";
+"ACCESS DENIED<br>The access phrase does not match.";
 
 }
 

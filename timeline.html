@@ -383,11 +383,7 @@ header p{
     overflow-y:auto;
 
     background:
-        linear-gradient(
-            rgba(0,0,0,.72),
-            rgba(0,0,0,.82)
-        ),
-        url("timeline-background.jpg");
+        radial-gradient(circle at 50% 20%,rgba(16,35,52,.96),rgba(0,0,0,.92));
 
     background-size:cover;
     background-position:center;
@@ -772,11 +768,14 @@ header p{
 
     <!-- YOUR NEW PUBLIC UMAP -->
 
-    <iframe
-        class="map"
-        src="https://umap.openstreetmap.fr/en/map/timeline-subjects-tracing_1444122"
-        allowfullscreen>
-    </iframe>
+    <div class="map" style="display:grid;place-items:center;background:linear-gradient(135deg,#0b1724,#142b3e 48%,#07111c);color:#8abce8;text-align:center;font-family:monospace;letter-spacing:3px;">
+        <div>
+            <div style="font-size:12px;margin-bottom:14px;">FICTIONAL GRID // NO REAL-WORLD LOCATIONS</div>
+            <div style="font-size:28px;letter-spacing:12px;">01 · 02 · 03</div>
+            <div style="font-size:28px;letter-spacing:12px;margin-top:12px;">04 · 05 · 06</div>
+            <div style="font-size:10px;margin-top:22px;color:#7890a8;">SELECT A LOCATION BELOW TO EXAMINE ITS FILE</div>
+        </div>
+    </div>
 
 </div>
 
@@ -1122,11 +1121,11 @@ header p{
     </small>
 
     <h1>
-        THE SUBJECT WANTS TO SPEAK
+        FINAL INVESTIGATOR REVIEW
     </h1>
 
     <p>
-        PRIVATE COMMUNICATION CHANNEL
+        CASE CONCLUSION // INTERNAL CHANNEL
     </p>
 
 </div>
@@ -1140,21 +1139,19 @@ header p{
 >
 
     <div class="subject-label">
-        INCOMING MESSAGE // SUBJECT B-001
+        RECOVERED SYSTEM MESSAGE // CASE B-001
     </div>
 
     <div class="subject-text">
-
-        “You wanted to know where I was.
-
-        <br><br>
-
-        Now you're here.
+        “Six locations have been examined.
 
         <br><br>
 
-        So let's see how well you really know me.”
+        The evidence is incomplete, but a pattern is beginning to emerge.
 
+        <br><br>
+
+        Review the statements and decide which conclusions the evidence supports.”
     </div>
 
 </div>
@@ -1175,21 +1172,19 @@ header p{
 >
 
     <h2>
-        CONNECTION ESTABLISHED
+        HYPOTHESIS ACCEPTED
     </h2>
 
     <p>
-        “So you believe it.”
+        Your final assessment has been recorded.
     </p>
 
     <p>
-        “After everything they showed you,
-        you still think I'm the one.”
+        The available evidence supports the conclusion you selected.
     </p>
 
     <p>
-        “Then perhaps you finally understand
-        why I wanted you to find me.”
+        The case remains open pending independent verification.
     </p>
 
     <div class="ending-code">
@@ -1214,24 +1209,19 @@ header p{
 >
 
     <h2>
-        IDENTITY REMAINS UNRESOLVED
+        HYPOTHESIS NOT CONFIRMED
     </h2>
 
     <p>
-        “No.”
+        Your final assessment has been recorded.
     </p>
 
     <p>
-        “That's what I expected you to say.”
+        The evidence does not yet support the conclusion you selected.
     </p>
 
     <p>
-        “But if I'm not the person you're looking for...”
-    </p>
-
-    <p>
-        “Then who do you think you've been following
-        this entire time?”
+        Revisit the location files before closing the investigation.
     </p>
 
     <div class="ending-code">
@@ -1342,17 +1332,13 @@ const locations = {
             </p>
         `,
 
-        image:"unidentified-object.jpg",
-
-        imageLabel:
-            "EVIDENCE PHOTOGRAPH // L-04"
     },
 
 
     5:{
         code:"L-05",
 
-        title:"MYSTERIOUS PERSON",
+        title:"UNIDENTIFIED OBSERVER",
 
         text:`
             <p>
@@ -1371,10 +1357,6 @@ const locations = {
             </p>
         `,
 
-        image:"mysterious-person.jpg",
-
-        imageLabel:
-            "SURVEILLANCE PHOTOGRAPH // L-05"
     },
 
 
@@ -1647,57 +1629,15 @@ function closeModal(){
    L7 QUESTIONS
 ================================================== */
 
-/*
-   Put your five images in the same folder
-   as timeline.html with these names:
-
-   question-1.jpg
-   question-2.jpg
-   question-3.jpg
-   question-4.jpg
-   question-5.jpg
-*/
+/* The final review uses text-only questions so no personal photographs are needed. */
 
 const questions=[
 
-    {
-        image:"question-1.jpg",
-
-        text:
-        "Do you think I chose this place deliberately?"
-    },
-
-
-    {
-        image:"question-2.jpg",
-
-        text:
-        "Do you think someone else was here with me?"
-    },
-
-
-    {
-        image:"question-3.jpg",
-
-        text:
-        "Does this place look familiar to you?"
-    },
-
-
-    {
-        image:"question-4.jpg",
-
-        text:
-        "Do you think I was watching someone here?"
-    },
-
-
-    {
-        image:"question-5.jpg",
-
-        text:
-        "After everything you've discovered... do you think I'm the person you've been looking for?"
-    }
+    {text:"Do the recovered records establish a confirmed identity for Subject B-001?"},
+    {text:"Does the witness sighting fully match the official timeline?"},
+    {text:"Has the unidentified object been linked to a known manufacturer?"},
+    {text:"Do the surveillance anomalies have a verified technical explanation?"},
+    {text:"Is there enough evidence to close the case with certainty?"}
 
 ];
 
@@ -1782,11 +1722,9 @@ function showQuestion(){
             </div>
 
 
-            <img
-                src="${q.image}"
-                class="question-image"
-                alt="Investigation evidence"
-            >
+            <div class="question-evidence">
+                IRIS // EVIDENCE REVIEW
+            </div>
 
 
             ${

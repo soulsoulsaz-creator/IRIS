@@ -1,107 +1,31 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>IRIS Terminal</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08111d">
+<title>IRIS // Intelligence Agency</title>
 <style>
-body{
-margin:0;
-background:#08111d;
-display:flex;
-justify-content:center;
-align-items:center;
-height:100vh;
-font-family:Arial,sans-serif;
-color:white;
-}
-
-.box{
-width:420px;
-background:#111c2d;
-padding:40px;
-border-radius:12px;
-text-align:center;
-box-shadow:0 0 30px rgba(0,0,0,.6);
-}
-
-h1{
-color:#67b8ff;
-}
-
-input{
-width:100%;
-padding:14px;
-margin-top:20px;
-background:#1b2940;
-border:none;
-border-radius:8px;
-color:white;
-font-size:18px;
-box-sizing:border-box;
-}
-
-button{
-width:100%;
-padding:14px;
-margin-top:25px;
-background:#4da3ff;
-border:none;
-color:white;
-font-size:18px;
-border-radius:8px;
-cursor:pointer;
-}
-
-#error{
-margin-top:15px;
-color:#ff6666;
-}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 35%,#14243a 0%,#08111d 58%,#040912 100%);font-family:Arial,Helvetica,sans-serif;color:#fff}
+.box{width:min(100%,460px);padding:42px 34px;background:rgba(17,28,45,.94);border:1px solid rgba(103,184,255,.55);border-radius:14px;text-align:center;box-shadow:0 20px 70px rgba(0,0,0,.55),0 0 35px rgba(77,163,255,.12)}
+.mark{width:66px;height:66px;margin:0 auto 22px;border:2px solid #67b8ff;border-radius:50%;display:grid;place-items:center;color:#67b8ff;font-size:34px;box-shadow:0 0 25px rgba(103,184,255,.2)}
+h1{margin:0;color:#67b8ff;font-size:clamp(24px,6vw,32px);letter-spacing:2px}
+.tag{margin:12px 0 28px;color:#b9cde2;letter-spacing:3px;font-size:11px}
+p{color:#c7d5e8;line-height:1.7}
+button{width:100%;padding:15px;margin-top:20px;background:#4da3ff;border:0;border-radius:8px;color:#fff;font-size:16px;font-weight:bold;letter-spacing:1px;cursor:pointer}
+button:hover{background:#2f86e6}
+small{display:block;margin-top:25px;color:#72869d;letter-spacing:1px;font-size:10px}
 </style>
-
 </head>
-
 <body>
-
-<div class="box">
-
+<main class="box">
+<div class="mark" aria-hidden="true">◉</div>
 <h1>IRIS INTELLIGENCE AGENCY</h1>
-
-<p>Enter Access Code</p>
-
-<input
-id="code"
-placeholder="Access Code">
-
-<button onclick="verify()">
-
-VERIFY
-
-</button>
-
-<p id="error"></p>
-
-</div>
-
-<script>
-
-function verify(){
-
-let code=document.getElementById("code").value;
-
-if(code==="APRIL2026"){
-
-window.location.href="login.html";
-
-}else{
-
-document.getElementById("error").innerHTML="ACCESS DENIED";
-
-}
-
-}
-
-</script>
-
+<div class="tag">OPERATION BLACK IRIS // CLASSIFIED</div>
+<p>A recovered investigation. An incomplete archive. A truth waiting to be reconstructed.</p>
+<button onclick="window.location.href='login.html'">INITIALIZE INVESTIGATION</button>
+<small>FICTIONAL MYSTERY EXPERIENCE · OMEGA ARCHIVE</small>
+</main>
 </body>
 </html>
