@@ -809,36 +809,25 @@ id="audio1"
 >
 
 <div class="audio-title">
-◉ EYE TRANSMISSION // 001
+◉ RECOVERED TRANSMISSION // 001
 </div>
 
 <div class="audio-description">
 
-Listen carefully to the recovered transmission.
+The recovered transmission has been transcribed below. Review the message, then confirm to continue.
 
 </div>
 
+<div class="clue-text">
+"An investigation is only as strong as its evidence. Record what you observe, question what you assume, and never mistake a clue for a conclusion."
+</div>
 
-<audio
-id="evidence002Audio"
-controls
-preload="metadata"
->
-
-<source
-src="eye-message.mp3"
-type="audio/mpeg"
->
-
-Your browser does not support audio.
-
-</audio>
-
+<button class="primary" onclick="completeEvidence002()">
+MARK TRANSMISSION REVIEWED
+</button>
 
 <div class="audio-note" id="audio1Note">
-
 TRANSMISSION STATUS: DECRYPTED.
-
 </div>
 
 </div>
@@ -894,37 +883,18 @@ id="audio2"
 >
 
 <div class="audio-title">
-◉ EYE TRANSMISSION // 002
+◉ ARCHIVE KEY PUZZLE
 </div>
 
 <div class="audio-description">
 
-A puzzle has been left inside the recording.
+Solve the riddle to recover the final evidence file.
 
 </div>
 
-
-<audio
-controls
-preload="metadata"
->
-
-<source
-src="eye-puzzle.mp3"
-type="audio/mpeg"
->
-
-Your browser does not support audio.
-
-</audio>
-
-
-<div class="audio-note">
-
-LISTEN. THINK. ANSWER THE EYE.
-
+<div class="clue-text">
+"I have teeth but cannot bite. I can open a door, but I have no hands. What am I?"
 </div>
-
 
 <br>
 
@@ -936,19 +906,11 @@ placeholder="Enter your answer..."
 
 <br><br>
 
-
-<button
-class="primary"
-onclick="checkPuzzle()"
->
+<button class="primary" onclick="checkPuzzle()">
 SUBMIT ANSWER
 </button>
 
-
-<div
-class="error"
-id="puzzleError"
->
+<div class="error" id="puzzleError">
 THAT ANSWER DOES NOT MATCH.
 </div>
 
@@ -1425,9 +1387,7 @@ function unlockEvidence2() {
    =====================================================
 
    Opening Evidence 002 does NOT complete it.
-
-   Evidence 002 is the Eye's personal message.
-   She must listen until the transmission finishes.
+   Review the transcript and confirm it to proceed.
    ===================================================== */
 
 function openEvidence2() {
@@ -1454,8 +1414,8 @@ function openEvidence2() {
    COMPLETE EVIDENCE 002
    =====================================================
 
-   Evidence 003 unlocks ONLY after the Eye's
-   Evidence 002 message reaches the end.
+   Evidence 003 unlocks after the investigator
+   reviews and confirms the recovered transcript.
    ===================================================== */
 
 function completeEvidence002() {
@@ -1850,23 +1810,9 @@ document
 
 
 /* =====================================================
-   EVIDENCE 002 AUDIO COMPLETION
+   EVIDENCE 002 COMPLETION
+   The investigator confirms the transcript was reviewed.
    ===================================================== */
-
-const evidence002Audio =
-    document.getElementById(
-        "evidence002Audio"
-    );
-
-
-evidence002Audio.addEventListener(
-    "ended",
-    function() {
-
-        completeEvidence002();
-
-    }
-);
 
 
 /* =====================================================
