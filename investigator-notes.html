@@ -213,7 +213,7 @@ h2{
 }
 
 .tile{
-    background-image:url("evidence-puzzle.png");
+    background-image:radial-gradient(circle at 50% 50%,#7db9e8 0 4%,#244d70 5% 13%,#0b1724 14% 30%,#5a91b8 31% 34%,#08111d 35% 55%,#162c40 56% 100%);
 
     background-size:300% 300%;
 
@@ -1063,35 +1063,11 @@ CENTRAL COMMAND
 
 <div class="instructions">
 
-The reconstructed evidence requires
-external authorization.<br><br>
+The reconstructed evidence is verified locally.
 
-Contact BLACK IRIS Central Command.
+<br><br>
 
-</div>
-
-<div class="code-box">
-
-<div style="color:#777;font-size:10px;">
-SECURE CHANNEL
-</div>
-
-<div style="margin-top:15px;color:#aaa;">
-black.iris.devision@gmail.com
-</div>
-
-<button
-class="button"
-onclick="contactAgency()"
->
-
-SEND SECURE INQUIRY
-
-</button>
-
-<div class="message">
-Await Agency response before continuing.
-</div>
+No email, external account, or real-world contact is required. Continue to the archive authorization puzzle.
 
 </div>
 
@@ -1100,7 +1076,7 @@ class="button"
 onclick="showCodeStage()"
 >
 
-EVIDENCE RECEIVED
+CONTINUE TO ARCHIVE CODE
 
 </button>
 
@@ -1123,10 +1099,11 @@ ARCHIVE ACCESS
 
 <div class="instructions">
 
-The recovered evidence contains an
-authorization sequence.<br><br>
+The recovered symbol contains the authorization sequence.
 
-Enter the six-digit sequence.
+<br><br>
+
+Use the A1Z26 cipher: A = 1, B = 2, and so on. Convert the letters in IRIS into numbers and enter them without spaces.
 
 </div>
 
@@ -1833,7 +1810,7 @@ function showCodeStage(){
 
 
 /* =====================================================
-   CODE 170301
+   LOCAL ARCHIVE CODE // A1Z26(IRIS)
 ===================================================== */
 
 function verifyCode(){
@@ -1844,7 +1821,7 @@ function verifyCode(){
     const msg =
     document.getElementById("codeMessage");
 
-    if(input.value === "170301"){
+    if(input.value.trim() === "918919"){
 
         msg.textContent =
         "AUTHORIZATION ACCEPTED.";
